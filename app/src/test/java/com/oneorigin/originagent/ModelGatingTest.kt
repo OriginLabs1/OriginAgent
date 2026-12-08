@@ -8,7 +8,9 @@ import com.oneorigin.originagent.models.ModelCatalog
 import com.oneorigin.originagent.models.ModelRegistry
 import com.oneorigin.originagent.models.OpenAiCompatibleEngine
 import com.oneorigin.originagent.util.ModelDownloadManager
+import com.oneorigin.originagent.util.PassThroughSecretCipher
 import com.oneorigin.originagent.util.RemoteModelConfigStore
+import com.oneorigin.originagent.util.SecretCipher
 import com.oneorigin.originagent.util.SettingsStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -87,7 +89,7 @@ class ModelGatingTest {
         val prefs = FakePrefs()
         val context = FakeContext(prefs, dir)
         val settings = SettingsStore(context)
-        val remote = RemoteModelConfigStore(context)
+        val remote = RemoteModelConfigStore(context, PassThroughSecretCipher)
         val downloads = ModelDownloadManager(context)
         val imported = ImportedModelStore(context)
         val registry = ModelRegistry(settings, remote, downloads, imported)
@@ -125,6 +127,27 @@ class ModelGatingTest {
             fixture.remote.clear(descriptor.id)
             assertFalse(fixture.remote.isExplicitlyConfigured(descriptor.id))
             assertFalse(OpenAiCompatibleEngine(descriptor, fixture.remote) { true }.isAvailable())
+        } finally {
+            fixture.cleanup()
+        }
+    }
+
+    @Test
+    fun credentialsAreWrittenThroughTheCipherAndNeverStoredInPlainText() {
+        val fixture = Fixture()
+        try {
+            val cipher = object : SecretCipher {
+                override fun encrypt(plain: String): String = "enc:$plain"
+                override fun decrypt(stored: String): String = stored.removePrefix("enc:")
+            }
+            val store = RemoteModelConfigStore(fixture.context, cipher)
+            store.save("remote.openai", "https://example.invalid/v1", "gpt-4o-mini", "secret-key")
+
+            assertEquals("secret-key", store.get("remote.openai", "", "").apiKey)
+            val stored = fixture.prefs.getString("remote.openai.key", "").orEmpty()
+            assertFalse("credential must not be stored as the raw value", stored == "secret-key")
+            assertTrue(stored.startsWith("enc:"))
+            assertTrue(store.redactedMap()["remoteModel.remote.openai.apiKey"] == "••••-key")
         } finally {
             fixture.cleanup()
         }

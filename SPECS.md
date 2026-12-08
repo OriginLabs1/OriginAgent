@@ -49,9 +49,14 @@ A "skill" here is a capability the project must be able to perform, not a market
 
 ## 2. Plan (phased, evidence-gated)
 
+> Phases are evidence-gated, never time-gated. No phase is defined by a duration.
+
 ### Phase 0 — Constitution and governance ✅
 Deliverables: `CONSTITUTION.md`, `CONTEXT.md`, `SPECS.md`, `LICENSE`, `README.md`,
-`.github/` templates. Exit: repo created at `OriginLabs1/OriginAgent`.
+`.github/` templates, and the shared [`origin-design/`](origin-design/README.md) and
+[`origin-contracts/`](origin-contracts/README.md) artifacts.
+Exit: repo created at `OriginLabs1/OriginAgent`; contracts validate as JSON and match the
+implemented ten-stage pipeline.
 
 ### Phase 1 — Lightweight harness (current)
 Deliverables: domain model, planner, policy, tool registry, verifier, memory store,
@@ -78,9 +83,10 @@ available; unavailable engines report typed errors with no rule-based fallback; 
 cite commands.
 
 ### Phase 5 — Distribution
-Deliverables: minified, debug-signed release APK attached to a GitHub Release, F-Droid metadata,
+Deliverables: minified release APK signed from environment secrets (`ORIGIN_KEYSTORE_*`, see
+[`docs/SIGNING.md`](docs/SIGNING.md)) attached to a GitHub Release, F-Droid metadata,
 reproducible build instructions. **Explicitly not Google Play Store.**
-Exit: a user can install and use the APK offline.
+Exit: `apksigner` reports the Origin release certificate; a user can install and use the APK offline.
 
 ### Phase 6 — Expansion
 Deliverables: desktop/Linux harness shell, distributed execution research,
@@ -147,13 +153,15 @@ git tag v0.0.1 && git push origin v0.0.1
 ### 4.2 Trustworthy execution workflow (mandatory for consequential actions)
 
 ```
-Intent → Plan → Authorization → Execute → Verify → Persist → Provenance → Result
+Observe → Understand → Intent → Plan → Authorize → Execute → Verify → Persist → Provenance → Result
 ```
 
 - A plan step may not execute before its authorization decision is recorded.
 - `BLOCKED`, `ATTEMPTED`, `FAILED` and `VERIFIED` are distinct outcomes.
 - Every state transition appends a provenance record with a hash chain.
 - User-visible actions show what was proposed, what was authorized and what succeeded.
+- The event envelope is defined in
+  [`origin-contracts/schemas/harness-stage-event.schema.json`](origin-contracts/schemas/harness-stage-event.schema.json).
 
 ### 4.3 Model evaluation workflow
 
@@ -224,7 +232,13 @@ interface Tool {
 
 - Memory / provenance / knowledge: UTF-8 JSON Lines (`.jsonl`), one object per line.
 - Export: JSON object with `schema`, `version`, `exportedAt`, `memory`, `provenance`, `preferences`.
-- Provenance hash: FNV-1a 64-bit over canonical field order, chained with `previousHash`.
+- Provenance v2: SHA-256 over a canonical, length-prefixed payload reconstructed from
+  `id`, `action`, `actor`, `subjectId`, `details`, `timestamp` and `previousHash`, chained with
+  `previousHash`. A cached payload is ignored on read. Legacy FNV-1a v1 records still verify.
+  Schema: [`origin-contracts/schemas/provenance-record.schema.json`](origin-contracts/schemas/provenance-record.schema.json).
+- Adapters, capability calls and the model catalogue are defined under [`origin-contracts/`](origin-contracts/README.md).
+- Credentials are encrypted at rest with AES-256-GCM under an Android Keystore key; plaintext
+  values are never written.
 
 ---
 

@@ -19,6 +19,12 @@ jobs:
     runs-on: ubuntu-latest
     env:
       RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      # Optional release signing. When these secrets are absent the build falls back to
+      # the debug key and the APK is not publishable; see docs/SIGNING.md.
+      ORIGIN_KEYSTORE_BASE64: ${{ secrets.ORIGIN_KEYSTORE_BASE64 }}
+      ORIGIN_KEYSTORE_PASSWORD: ${{ secrets.ORIGIN_KEYSTORE_PASSWORD }}
+      ORIGIN_KEY_ALIAS: ${{ secrets.ORIGIN_KEY_ALIAS }}
+      ORIGIN_KEY_PASSWORD: ${{ secrets.ORIGIN_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -51,6 +57,10 @@ jobs:
 
       - name: Verify
         run: bash ./gradlew test assembleRelease --no-daemon
+
+      - name: Verify release certificate when signing is configured
+        if: env.ORIGIN_KEYSTORE_BASE64 != ''
+        run: apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk
 
       - name: Prepare artifact
         run: |

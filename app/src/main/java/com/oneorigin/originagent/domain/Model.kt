@@ -85,7 +85,10 @@ data class ProvenanceRecord(
     val details: String,
     val timestamp: Long,
     val previousHash: String,
-    val hash: String
+    val hash: String,
+    /** 1 = legacy FNV-1a, 2 = SHA-256 over canonical fields. */
+    val version: Int = 1,
+    val sequence: Int = 0
 )
 
 enum class HarnessEventType {

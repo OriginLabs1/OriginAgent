@@ -1,3 +1,5 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -6,6 +8,26 @@ plugins {
 // Local development on hosts without a compatible NDK can skip the optional native layer.
 // The Kotlin fallback is a complete implementation; CI and releases build native by default.
 val skipNative = project.findProperty("skipNative") == "true"
+
+// Release signing is supplied by the environment. Without it, local and CI builds keep
+// working with the debug key; a publishable release must provide all four values.
+// See docs/SIGNING.md.
+val releaseKeystoreBase64 = System.getenv("ORIGIN_KEYSTORE_BASE64")?.takeIf { it.isNotBlank() }
+val decodedKeystore = releaseKeystoreBase64?.let { encoded ->
+    val output = layout.buildDirectory.file("origin-release.keystore").get().asFile
+    output.parentFile.mkdirs()
+    output.writeBytes(Base64.getDecoder().decode(encoded))
+    output
+}
+val releaseKeystoreFile = decodedKeystore
+    ?: System.getenv("ORIGIN_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }?.let { file(it) }
+val releaseKeystorePassword = System.getenv("ORIGIN_KEYSTORE_PASSWORD")
+val releaseKeyAlias = System.getenv("ORIGIN_KEY_ALIAS")
+val releaseKeyPassword = System.getenv("ORIGIN_KEY_PASSWORD")
+val hasReleaseSigning = releaseKeystoreFile?.exists() == true &&
+    !releaseKeystorePassword.isNullOrBlank() &&
+    !releaseKeyAlias.isNullOrBlank() &&
+    !releaseKeyPassword.isNullOrBlank()
 
 android {
     namespace = "com.oneorigin.originagent"
@@ -45,6 +67,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     compileOptions {
@@ -58,11 +81,33 @@ android {
         }
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = releaseKeystoreFile
+                storePassword = releaseKeystorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         getByName("release") {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("debug")
+            // Explicit environment configuration wins. Falling back to the debug key keeps
+            // local and CI builds green, but such an APK is not a publishable release.
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                if (gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) }) {
+                    logger.warn(
+                        "Origin: ORIGIN_KEYSTORE_* is not set; release APK will use the debug key."
+                    )
+                }
+                signingConfigs.getByName("debug")
+            }
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }

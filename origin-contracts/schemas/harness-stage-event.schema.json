@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://originlabs1.github.io/origin-contracts/harness-stage-event.schema.json",
+  "title": "Origin Harness Stage Event",
+  "description": "One append-only event in an Origin run. Every run records Observe, Understand, Intent, Plan, Authorize, Execute, Verify, Persist, Provenance and Result, even when a stage is trivial.",
+  "type": "object",
+  "required": ["schema", "runId", "sequence", "at", "stage", "state", "payload"],
+  "properties": {
+    "schema": {
+      "const": "origin.harness.event/v1"
+    },
+    "runId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Monotonic per run. Gaps are allowed but must be explainable."
+    },
+    "at": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Unix epoch milliseconds."
+    },
+    "stage": {
+      "enum": ["observe", "understand", "intent", "plan", "authorize", "execute", "verify", "persist", "provenance", "result"]
+    },
+    "state": {
+      "enum": ["started", "completed", "failed", "blocked", "skipped", "clarify", "refused"]
+    },
+    "actor": {
+      "type": "string",
+      "minLength": 1
+    },
+    "payload": {
+      "type": "object"
+    },
+    "prevHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "Hash of the previous event when the run log is chained."
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 of this event's canonical payload when the run log is chained."
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": { "properties": { "stage": { "const": "observe" } } },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/Observation" } } }
+    },
+    {
+      "if": { "properties": { "stage": { "const": "understand" } } },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/Understanding" } } }
+    },
+    {
+      "if": { "properties": { "stage": { "const": "intent" } } },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/IntentPayload" } } }
+    },
+    {
+      "if": { "properties": { "stage": { "const": "plan" } } },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/PlanPayload" } } }
+    },
+    {
+      "if": { "properties": { "stage": { "const": "authorize" } } },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/AuthorizationPayload" } } }
+    },
+    {
+      "if": { "properties": { "stage": { "const": "execute" } } },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/ExecutionPayload" } } }
+    },
+    {
+      "if": { "properties": { "stage": { "const": "verify" } } },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/VerificationPayload" } } }
+    },
+    {
+      "if": { "properties": { "stage": { "const": "persist" } } },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/PersistencePayload" } } }
+    },
+    {
+      "if": { "properties": { "stage": { "const": "provenance" } } },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/ProvenancePayload" } } }
+    },
+    {
+      "if": { "properties": { "stage": { "const": "result" } } },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/ResultPayload" } } }
+    }
+  ],
+  "$defs": {
+    "Observation": {
+      "type": "object",
+      "required": ["source", "channels", "redactions"],
+      "properties": {
+        "source": { "enum": ["user", "voice", "tool", "system"] },
+        "channels": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true,
+          "description": "Declared context channels only, for example intent-text, selected-model, attachment, device-time."
+        },
+        "redactions": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "locale": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "Understanding": {
+      "type": "object",
+      "required": ["goal", "normalized", "confidence", "method"],
+      "properties": {
+        "goal": { "type": "string", "minLength": 1 },
+        "normalized": { "type": "string", "minLength": 1 },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "method": { "type": "string", "minLength": 1 },
+        "entities": { "type": "object" },
+        "clarification": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "IntentPayload": {
+      "type": "object",
+      "required": ["intentId", "text", "source"],
+      "properties": {
+        "intentId": { "type": "string", "minLength": 1 },
+        "text": { "type": "string" },
+        "source": { "enum": ["user", "voice", "tool", "system"] },
+        "locale": { "type": "string" },
+        "constraints": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "PlanPayload": {
+      "type": "object",
+      "required": ["planId", "summary", "steps"],
+      "properties": {
+        "planId": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string", "minLength": 1 },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/PlanStep" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "PlanStep": {
+      "type": "object",
+      "required": ["stepId", "description", "toolId", "risk"],
+      "properties": {
+        "stepId": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "toolId": { "type": "string", "minLength": 1 },
+        "risk": { "enum": ["low", "medium", "high"] },
+        "scopes": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "effects": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "requiresAuthorization": { "type": "boolean" },
+        "input": { "type": "object" }
+      },
+      "additionalProperties": false
+    },
+    "AuthorizationPayload": {
+      "type": "object",
+      "required": ["planId", "stepId", "decision", "reason"],
+      "properties": {
+        "planId": { "type": "string", "minLength": 1 },
+        "stepId": { "type": "string", "minLength": 1 },
+        "decision": { "enum": ["granted", "denied", "not_required", "pending"] },
+        "reason": { "type": "string", "minLength": 1 },
+        "scopes": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "decidedBy": { "enum": ["policy", "user", "system"] },
+        "consentId": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "ExecutionPayload": {
+      "type": "object",
+      "required": ["stepId", "toolId", "status"],
+      "properties": {
+        "stepId": { "type": "string", "minLength": 1 },
+        "toolId": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["running", "attempted", "failed", "blocked"] },
+        "outputPreview": { "type": "string" },
+        "error": { "type": "string" },
+        "adapterId": { "type": "string" },
+        "isolationTier": { "enum": ["in-process", "policy-process", "isolated-process", "remote"] }
+      },
+      "additionalProperties": false
+    },
+    "VerificationPayload": {
+      "type": "object",
+      "required": ["stepId", "passed", "checks"],
+      "properties": {
+        "stepId": { "type": "string", "minLength": 1 },
+        "passed": { "type": "boolean" },
+        "checks": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "note": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "PersistencePayload": {
+      "type": "object",
+      "required": ["store", "entries"],
+      "properties": {
+        "store": { "type": "string", "minLength": 1 },
+        "entries": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "error": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "ProvenancePayload": {
+      "type": "object",
+      "required": ["recordId", "action", "hash", "previousHash"],
+      "properties": {
+        "recordId": { "type": "string", "minLength": 1 },
+        "action": { "type": "string", "minLength": 1 },
+        "hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "previousHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "signature": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "ResultPayload": {
+      "type": "object",
+      "required": ["answer", "verified", "engineId"],
+      "properties": {
+        "answer": { "type": "string" },
+        "verified": { "type": "boolean" },
+        "engineId": { "type": "string", "minLength": 1 },
+        "warnings": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

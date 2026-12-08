@@ -24,12 +24,12 @@ offline, keeps your data on your device, and treats trust as an execution proper
 
 ## Why Origin Agent?
 
-- **Useful immediately.** Deterministic tools (calculator, date/time, notes, knowledge search) work with zero setup and zero network.
+- **Useful immediately.** Deterministic tools (calculator, date/time, notes, knowledge search) work with zero setup and zero network — honestly labelled "Local tools · no model".
 - **Real AI chat.** Every conversation ends with a model you download here, a compatible GGUF you import, or a web adapter you configure. Tools may gather verified context first, but a rule-based engine never imitates a chat answer.
-- **Sovereign by default.** Local append-only memory, user-controlled export, no account, no telemetry, no mandatory cloud.
-- **Trustworthy execution.** Every consequential action follows `Intent → Plan → Authorization → Execute → Verify → Persist → Provenance → Result`.
+- **Sovereign by default.** Local append-only memory, user-controlled export, no account, no telemetry, no mandatory cloud. Remote API keys are encrypted at rest.
+- **Trustworthy execution.** Every consequential action follows `Observe → Understand → Intent → Plan → Authorize → Execute → Verify → Persist → Provenance → Result`.
 - **Model agnostic.** Five downloadable on-device models (SmolLM2 135M starter, BitNet b1.58 2B4T, LFM2.5 350M, SmolLM2 360M, Qwen2.5 0.5B) plus compatible GGUF imports run through a bundled llama.cpp runtime; web adapters use real OpenAI-compatible endpoints.
-- **Beautiful native UX.** The Satin workspace — neutral surfaces, one attention accent, honest status chips, a four-tab dock and restrained motion — over Material You, with optional dynamic color. The website keeps its Aurora identity.
+- **Beautiful native UX.** Satin v1 — warm-paper and graphite surfaces, one Lime action accent shared with Origin Browser, Patina for success/verified, honest status chips, a four-tab dock and restrained motion — over Material You, with optional dynamic color. The website keeps its Aurora identity.
 - **Small and resilient.** Designed for 4 GB devices such as the Galaxy S9 (Android 10) while scaling upward.
 
 ## Get it
@@ -49,15 +49,15 @@ offline, keeps your data on your device, and treats trust as an execution proper
 ## What's inside (v0.0.4)
 
 - **Five real, downloadable AI models** — SmolLM2 135M starter, BitNet b1.58 2B4T, LFM2.5 350M, SmolLM2 360M and Qwen2.5 0.5B. Tap **Get Model**: Origin downloads the GGUF, checks its pinned SHA-256, then runs it on-device through llama.cpp. No weights are bundled. See [`docs/MODEL_REGISTRY.md`](docs/MODEL_REGISTRY.md).
-- **Satin UI** — a distinct native workspace: graphite/paper surfaces, one violet accent, status-only colours, a floating Chat / Tasks / Make / Channels dock and short OpenDuet-style reply paragraphs. See [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md).
+- **Satin v1 UI** — a distinct native workspace: warm-paper/graphite surfaces, one Lime accent shared with Origin Browser, Patina for success/verified, status-only colours, a floating Chat / Tasks / Make / Channels dock and short OpenDuet-style reply paragraphs. See [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) and the tokens in [`origin-design/`](origin-design/README.md).
 - **Origin** — conversational home with a truthful local brief and a model chip showing the model actually answering.
 - **Local workspace** — task states, channels and editable Make drafts stored on this device. Draft templates are labelled local drafts, never attributed to an AI model. Voice dictation is opt-in and uses the platform recogniser.
-- **Satin model library** — a small starter model, fit labels based on device memory, trusted GGUF browsing, local `.gguf` import, and provider/status details. Keep several models on the device and switch without losing the conversation.
+- **Model Chamber** — a small verified starter model, fit labels based on device memory, trusted GGUF browsing, local `.gguf` import, and provider/status details. Keep several models on the device and switch without losing the conversation. See [`docs/MODEL_CHAMBER.md`](docs/MODEL_CHAMBER.md).
 - **Add adapter** — built-in web adapter templates (OpenAI, OpenRouter, Groq, Together, DeepSeek, Ollama, LM Studio) and any custom OpenAI-compatible `/v1` endpoint.
 - **Web access** — opt-in. Built-in templates are only candidates until you save/configure one, then explicitly select it; app launch makes no remote request. Local models stay offline.
 - **Capabilities** — tool catalog, consent controls and an honest model registry.
 - **Memory** — searchable local notes and facts, one-tap JSON export (credentials masked), clear-with-confirmation.
-- **Trust** — execution timeline, authorization ledger and offline provenance-chain verification.
+- **Trust** — execution timeline, authorization ledger and offline SHA-256 provenance-chain verification that fails if any field is edited. Remote credentials are encrypted with an Android Keystore key.
 - **Settings** — theme, dynamic color, reduced motion, web access and about/legal information.
 
 The v0.0.1 harness, tools, memory and provenance remain intact; v0.0.2 model freedom is preserved; v0.0.3 added a real local AI runtime with verified downloads; v0.0.4 makes downloads resumable, adds a 135M starter model and GGUF import with memory-aware guidance, removes the raw “unexpected end of stream” failure, makes web adapters genuinely opt-in and replaces the native UI with Satin. Local JSONL storage is deliberate; see [`docs/LOCAL_FIRST_DATA_DECISIONS.md`](docs/LOCAL_FIRST_DATA_DECISIONS.md) for why PostgreSQL and a full OpenBot server are not part of this release.
@@ -65,17 +65,24 @@ The v0.0.1 harness, tools, memory and provenance remain intact; v0.0.2 model fre
 ## Architecture at a glance
 
 ```
-Intent → Plan → Authorization → Execute → Verify → Persist → Provenance → Result
-                  │                │          │
-             policy + consent   tool registry  hash-chained ledger
-                                      │
-                        engine registry (offline-first)
+Observe → Understand → Intent → Plan → Authorize → Execute → Verify → Persist → Provenance → Result
+                                   │             │          │            │
+                              policy + consent  tool registry  hash-chained ledger
+                                                   │
+                                     engine registry (offline-first) + Model Chamber
 ```
 
 See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the full map,
-[`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) for the Satin interface,
+[`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) for the Satin v1 interface,
+[`origin-design/`](origin-design/README.md) for tokens and component specs,
+[`origin-contracts/`](origin-contracts/README.md) for the shared event and adapter schemas,
 [`CONTEXT.md`](CONTEXT.md) for current state and decisions, and
 [`SPECS.md`](SPECS.md) for skills, plan, tools and workflows.
+
+### Versioned blueprints
+
+- [**Origin Agent Blueprint v1.0.0**](docs/blueprints/ORIGIN_AGENT_BLUEPRINT_v1.0.0.md) — the sovereign local-first AI harness.
+- [**OriginStudio Blueprint v1.0.0**](docs/blueprints/ORIGIN_STUDIO_BLUEPRINT_v1.0.0.md) — the local-first AI development studio built on the same kernel.
 
 ## Build from source
 

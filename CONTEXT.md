@@ -17,25 +17,25 @@ foundation. The project is a **OneOrigin initiative**, hosted as
 
 | Field | Value |
 |---|---|
-| Phase | 0.0.4 — Satin workspace + resumable verified downloads, GGUF import and model library |
+| Phase | 0.0.4 — Satin v1 workspace, Model Chamber, ten-stage contract, verified SHA-256 provenance and encrypted credentials |
 | Version | `0.0.4` |
-| Product form | Native Android app (Kotlin + Jetpack Compose, Satin design system over Material You). **Not a PWA.** The website keeps Aurora and is visually unchanged. |
+| Product form | Native Android app (Kotlin + Jetpack Compose, Satin v1 design system over Material You). **Not a PWA.** The website keeps Aurora and is visually unchanged. |
 | Reference device | Samsung Galaxy S9 — Snapdragon 845, 4 GB RAM, Android 10 |
 | Minimum device | Android 8.0 (API 26), ARM64 or x86-64, 4 GB RAM target |
 | Intelligence | Offline-first. Five verified local GGUF models plus compatible imported GGUFs served by bundled llama.cpp, memory-aware suggestions and opt-in OpenAI-compatible web adapters. Deterministic tools never answer chat. |
 | Distribution | GitHub source, GitHub Releases APK, GitHub Pages website (`site/`), Cloudflare Pages project `origin-agent-kit` (`origin-agent-kit.coreconcept1.net`), F-Droid-ready metadata. **No Google Play Store for now.** |
 | Repository | `OriginLabs1/OriginAgent` (public) |
 | License | MIT (see `LICENSE`) |
-| Local verification | `bash ./gradlew test assembleRelease -PskipNative=true --offline --no-daemon --max-workers=1 -Dorg.gradle.jvmargs=-Xmx640m` green: 80 JVM tests, minified debug-signed APK as version `0.0.4` / code `4`; `lint` green; SHA-256 `f0e6497cd0e200eeda867b0d7fe14dbfd2c24ab2b8fb95935c3e3119c578ae14`. Native in-repo tools disabled locally because the downloaded NDK host tools are x86-64; CI builds them by default. |
+| Local verification | `bash ./gradlew test lint -PskipNative=true` green on the Satin 1.2 / ten-stage change: 91 JVM tests (provenance v2, encrypted credentials, planner, contrast) and lint clean. The APK must be rebuilt and re-hashed before publishing; the previous v0.0.4 reference build was `f0e6497cd0e200eeda867b0d7fe14dbfd2c24ab2b8fb95935c3e3119c578ae14`. Native in-repo tools disabled locally because the downloaded NDK host tools are x86-64; CI builds them by default. |
 | Publishing | `v0.0.1` and `v0.0.2` remain live on GitHub Releases (v0.0.2 published SHA-256 `c2d2f1f258fa5936fce07168c35205cb2d3af52a41c4e9bca154f5042bc191b6`). `v0.0.3` is pushed, tagged and released; published APK SHA-256 `ce0238e94c59423e9d45d344353c927da573c10707653d1f59915cd4504f665c` (the local reference build is `c8c2cd3a029725fbfeaca4aa0226a779598ff931a17622f182f3d4a885b3afdd`). GitHub Pages is live at `https://originlabs1.github.io/OriginAgent/`. Cloudflare Pages serves `origin-agent-kit.coreconcept1.net` / `origin-agent-kit.pages.dev`. |
 
 ## 2. What is already decided (do not re-litigate without evidence)
 
 1. **Mobile-first native app.** The first lovable release is an Android app, not a web wrapper, not a PWA.
-2. **Satin design system over Material You.** Dynamic color remains optional; neutral surfaces, one attention accent, status-only colours and truthful chips define the native identity from v0.0.4. Aurora remains the website identity and `site/` is unchanged.
+2. **Satin v1 design system over Material You.** Warm-paper/graphite surfaces, one Lime action accent (from Origin Browser), Patina reserved for success/verified, copper for warning, moss for secondary/data-viz, status-only colours and truthful chips define the native identity. Dynamic colour is optional and off by default. Aurora remains the website identity and `site/` is unchanged. Tokens: `origin-design/tokens/satin.tokens.json`.
 3. **Model agnosticism.** No model or provider is a hard dependency. Engines are adapters behind one interface; users can keep and switch between downloaded and imported GGUFs.
-4. **Offline usefulness.** Tools, memory and the trust ledger work with no model and no network. Chat requires a real AI model: a verified local GGUF downloaded in-app, a compatible GGUF imported from the device or an explicitly configured web adapter. A deterministic engine is present for tools only.
-5. **Trustworthy execution.** `Intent → Plan → Authorization → Execute → Verify → Persist → Provenance → Result` is the only allowed consequential-action path.
+4. **Offline usefulness.** Tools, memory and the trust ledger work with no model and no network. Deterministic tool-only intents answer with zero setup and are labelled "Local tools · no model". Chat requires a real AI model: a verified local GGUF downloaded in-app, a compatible GGUF imported from the device or an explicitly configured web adapter. A deterministic engine is present for tools only.
+5. **Trustworthy execution.** `Observe → Understand → Intent → Plan → Authorize → Execute → Verify → Persist → Provenance → Result` is the only allowed consequential-action path. The event envelope is defined in `origin-contracts/schemas/harness-stage-event.schema.json`.
 6. **Sovereignty.** Local-by-default storage, user-controlled memory, portable JSON export, no mandatory account/cloud/subscription.
 7. **Small foundation.** C/C++ for sovereignty-critical native primitives; Kotlin for the native Android UI and orchestration; optional Rust/Zig integrations only with demonstrable benefit.
 8. **Evidence over claims.** Models, runtimes and architectures enter the registry with benchmarks; none earns permanent preference.
@@ -79,6 +79,16 @@ GitHub Releases APK · source build · F-Droid metadata
 | Native | `src/main/cpp/` | Android NDK/CMake, no third-party code vendored |
 | UI | `ui/` | Compose + domain/harness via ViewModel |
 | Docs | `CONTEXT.md`, `SPECS.md`, `docs/` | — |
+
+### Product blueprints
+
+| Blueprint | Version | Governs |
+|---|---|---|
+| [`docs/blueprints/ORIGIN_AGENT_BLUEPRINT_v1.0.0.md`](docs/blueprints/ORIGIN_AGENT_BLUEPRINT_v1.0.0.md) | 1.0.0 | Origin Agent kernel and its Satin mobile body |
+| [`docs/blueprints/ORIGIN_STUDIO_BLUEPRINT_v1.0.0.md`](docs/blueprints/ORIGIN_STUDIO_BLUEPRINT_v1.0.0.md) | 1.0.0 | OriginStudio body built on the same kernel and contracts |
+
+Blueprints are evidence-gated and versioned; they contain no calendar commitments.
+`origin-contracts/` and `origin-design/` are their machine-readable companions.
 
 ## 4. Strategic model shortlist (candidates, not a ranking)
 

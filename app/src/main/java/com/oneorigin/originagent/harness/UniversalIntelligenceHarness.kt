@@ -20,7 +20,7 @@ import com.oneorigin.originagent.tools.ToolRegistry
 
 /**
  * The single execution path:
- * Intent → Plan → Authorization → Execute → Verify → Persist → Provenance → Result
+ * Observe → Understand → Intent → Plan → Authorize → Execute → Verify → Persist → Provenance → Result
  */
 class UniversalIntelligenceHarness(
     private val planner: Planner,
@@ -37,13 +37,15 @@ class UniversalIntelligenceHarness(
         emit(onEvent, HarnessEventType.INTENT_RECEIVED, "Intent received from ${intent.source}")
         ledger.append("intent.received", actor, intent.id, intent.text.take(200))
 
-        val plan = planner.plan(intent)
+        val selectedEngine = engines.selectedChat()
+        val plan = planner.plan(intent, includeGeneration = selectedEngine != null)
         emit(onEvent, HarnessEventType.PLANNED, "Plan: ${plan.summary}")
         ledger.append("plan.created", actor, plan.id, plan.summary)
 
         val authorizations = mutableListOf<Authorization>()
         val outcomes = mutableListOf<StepOutcome>()
-        var engineId = engines.selectedChat()?.id ?: "no-model"
+        // Tool-only runs are labelled honestly: they are local tool results, not model answers.
+        var engineId = selectedEngine?.id ?: "local-tools"
 
         for (step in plan.steps) {
             val authorization = authorizer.decide(step, plan)

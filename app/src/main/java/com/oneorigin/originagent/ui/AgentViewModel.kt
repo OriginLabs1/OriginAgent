@@ -3,8 +3,6 @@ package com.oneorigin.originagent.ui
 import android.app.ActivityManager
 import android.app.Application
 import android.net.Uri
-import androidx.compose.runtime.State
-import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.oneorigin.originagent.OriginAgentApplication
@@ -20,6 +18,7 @@ import com.oneorigin.originagent.duet.DuetStore
 import com.oneorigin.originagent.duet.DuetTask
 import com.oneorigin.originagent.duet.DuetTaskStatus
 import com.oneorigin.originagent.duet.templateFor
+import com.oneorigin.originagent.harness.Planner
 import com.oneorigin.originagent.models.AdapterTemplates
 import com.oneorigin.originagent.models.DeviceMemory
 import com.oneorigin.originagent.models.ModelCatalog
@@ -31,6 +30,9 @@ import com.oneorigin.originagent.util.JsonCodec
 import com.oneorigin.originagent.util.ThemeMode
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -48,7 +50,7 @@ data class AgentUiState(
     val messages: List<ChatMessage> = listOf(
         ChatMessage(
             id = "welcome",
-            text = "I'm Origin. Conversation happens only with a real AI model — download a verified one here or import a compatible GGUF. Your chats stay on this device, and every reply names the model that answered.",
+            text = "I'm Origin. Time, date, calculator, notes and local knowledge search work now, with no model and no network. For conversation, download a verified AI model here or import a compatible GGUF — every reply names the model that answered, and your chats stay on this device.",
             isUser = false
         )
     ),
@@ -60,7 +62,7 @@ data class AgentUiState(
     val chainValid: Boolean = true,
     val pendingConsent: String? = null,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val dynamicColor: Boolean = true,
+    val dynamicColor: Boolean = false,
     val reducedMotion: Boolean = false,
     val autoApproveLowRisk: Boolean = true,
     val notice: String? = null,
@@ -98,10 +100,11 @@ data class AgentUiState(
 class AgentViewModel(application: Application) : AndroidViewModel(application) {
     private val app = getApplication<OriginAgentApplication>()
     private val duet = DuetStore.from(app)
-    private val _ui = mutableStateOf(AgentUiState())
-    val ui: State<AgentUiState> = _ui
+    private val _ui = MutableStateFlow(AgentUiState())
+    val ui: StateFlow<AgentUiState> = _ui.asStateFlow()
 
     private var consentDeferred: CompletableDeferred<Boolean>? = null
+    private val planner = Planner()
 
     private val downloadListener: (String, ModelDownloadManager.Status) -> Unit = { id, status ->
         viewModelScope.launch {
@@ -320,9 +323,11 @@ class AgentViewModel(application: Application) : AndroidViewModel(application) {
     fun send(text: String) {
         val trimmed = text.trim()
         if (trimmed.isEmpty() || _ui.value.busy) return
-        if (!app.models.hasChatModel()) {
+        // Deterministic tools answer with zero setup. Open-ended conversation still requires
+        // a real model; a rule-based tool must never imitate one.
+        if (!app.models.hasChatModel() && !planner.isToolOnly(trimmed)) {
             _ui.value = _ui.value.copy(
-                notice = "Get a model or import a compatible GGUF first — chatting is only with a real AI model."
+                notice = "Time, date, calculator, notes and local search work now. For conversation, get a model or import a compatible GGUF."
             )
             openModelPicker()
             return
@@ -337,7 +342,11 @@ class AgentViewModel(application: Application) : AndroidViewModel(application) {
             val result = withContext(Dispatchers.IO) {
                 app.harness.run(intent) { event -> onEvent(event) }
             }
-            val label = app.models.descriptor(result.engineId)?.displayName ?: result.engineId
+            val label = if (result.engineId == "local-tools") {
+                "Local tools · no model"
+            } else {
+                app.models.descriptor(result.engineId)?.displayName ?: result.engineId
+            }
             _ui.value = _ui.value.copy(
                 busy = false,
                 messages = _ui.value.messages + ChatMessage(

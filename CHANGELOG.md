@@ -7,15 +7,39 @@ constitution's foundational version `0.0.1` until the first usable native releas
 ## [Unreleased]
 
 ### Added
+- **Versioned product blueprints.** `docs/blueprints/` holds Origin Agent Blueprint v1.0.0 and
+  OriginStudio Blueprint v1.0.0 — evidence-gated syntheses of the approved kernel, trust,
+  Model Chamber, Satin 1.2 and Studio-on-shared-contracts decisions.
+- **Shared artifacts.** `origin-design/` (Satin v1 tokens, component specs, Model Chamber UX) and
+  `origin-contracts/` (ten-stage event envelope, signed adapter manifest, capability call, model
+  catalogue, provenance record, validated examples), intended to become shared repositories.
+- **Ten-stage execution contract.** `Observe → Understand → Intent → Plan → Authorize → Execute
+  → Verify → Persist → Provenance → Result`, with a machine-readable event schema.
+- **Model Chamber.** The model surface now presents verified models for this device, with source,
+  SHA-256, licence, fit and honest download/verify/activation states. The catalogue schema is
+  public alongside the app.
+- **SHA-256 provenance v2.** New records hash a canonical, length-prefixed payload reconstructed
+  from the stored fields, so editing any field invalidates the record. Legacy FNV-1a records
+  still verify, and the native structural check accepts both 16- and 64-character hashes.
+- **Encrypted credentials.** Remote adapter API keys use AES-256-GCM under a non-exportable
+  Android Keystore key; failures remove the value rather than storing it in plain text.
+- **Environment release signing.** `ORIGIN_KEYSTORE_PATH`/`ORIGIN_KEYSTORE_BASE64` and credentials
+  select the release key when present, with a documented debug-key fallback; see `docs/SIGNING.md`.
+- **Satin v1 palette.** Warm-paper day and warm-graphite night surfaces with Origin Browser's
+  lime as the single action accent; dynamic colour is now off by default so the identity stays
+  stable. Satin 1.2 adopts the family accent and semantics: lime for primary action, Patina for
+  success/verified, copper for warning and moss for a secondary/data-viz series.
+- **Zero-setup local tools.** Time, date, calculator, notes and local knowledge search answer
+  without a model and are labelled "Local tools · no model"; open-ended chat still requires one.
 - **Satin native workspace (v0.0.4).** A distinct OpenDuet-inspired mobile UI with a quiet
-  neutral palette, one violet accent, four-tab Chat / Tasks / Make / Channels dock, truthful
-  status chips and restrained micro-interactions. The product website (`site/`) is unchanged.
+  neutral palette, four-tab Chat / Tasks / Make / Channels dock, truthful status chips and
+  restrained micro-interactions. The product website (`site/`) is unchanged.
 - Local Duet workspace: tasks with explicit states, channels and editable local draft pages.
   Defaults are labelled local drafts; no output is attributed to an AI model.
 - Opt-in voice dictation through the platform speech recogniser, with honest unavailable and
   permission states instead of simulated transcription.
 - Resumable, retrying GGUF downloads driven by a pure, unit-tested `DownloadPlan`.
-- A Satin model library: a 135M SmolLM2 starter model, memory-aware fit labels and ordering,
+- The Model Chamber: a 135M SmolLM2 starter model, memory-aware fit labels and ordering,
   trusted GGUF browsing links, and one-tap access to downloads and imports.
 - Device GGUF import: choose a `.gguf` already on the phone, copy it into app-private storage,
   validate the GGUF header, hash it, and keep it as a selectable local model. Multiple
@@ -37,8 +61,12 @@ constitution's foundational version `0.0.1` until the first usable native releas
   partial `.part` files are preserved and resumed, and cancellation is not reported as failure.
 - SHA-256 verification never runs on the UI thread during status refresh.
 - Native model release is serialized with generation so it cannot free a live model.
-- Provenance verification fails closed on malformed or missing ledger lines.
+- Provenance verification fails closed on malformed or missing ledger lines, and now detects a
+  field edit that leaves a cached payload untouched.
 - Documentation no longer claims a deterministic chat fallback.
+- Theme, dynamic colour and reduced-motion changes apply immediately; the root observes a single
+  `StateFlow` instead of a snapshot taken at launch.
+- The About screen shows the real build version instead of a stale hard-coded label.
 
 ## [0.0.3] - 2026-11-21
 

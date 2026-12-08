@@ -25,6 +25,33 @@ class PlannerTest {
     }
 
     @Test
+    fun `time questions route to the device clock`() {
+        listOf(
+            "What time is it?",
+            "What's the time?",
+            "Tell me the date",
+            "current time",
+            "What is the date today?"
+        ).forEach { text ->
+            assertEquals(text, "datetime", plan(text).steps.first().toolId)
+            assertTrue(text, planner.isToolOnly(text))
+        }
+    }
+
+    @Test
+    fun `tool-only requests can be planned without a model step`() {
+        val steps = planner.plan(Intent("i_1", "Calculate 12% of 840"), includeGeneration = false).steps
+        assertEquals(1, steps.size)
+        assertEquals("calculator", steps.single().toolId)
+    }
+
+    @Test
+    fun `open-ended conversation is not tool-only`() {
+        assertTrue(!planner.isToolOnly("Write a short poem about the sea"))
+        assertEquals("engine.generate", plan("Write a short poem about the sea").steps.single().toolId)
+    }
+
+    @Test
     fun `calculation gathers deterministic context but a real model answers`() {
         val steps = plan("Calculate 12% of 840").steps
         assertEquals(2, steps.size)

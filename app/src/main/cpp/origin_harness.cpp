@@ -7,7 +7,7 @@
 namespace {
 constexpr uint64_t kOffset = 14695981039346656037ULL;
 constexpr uint64_t kPrime = 1099511628211ULL;
-const char* const kVersion = "cpp-0.0.1";
+const char* const kVersion = "cpp-0.0.2";
 }  // namespace
 
 extern "C" const char* origin_harness_version(void) {
@@ -56,7 +56,8 @@ extern "C" int origin_verify_chain(const char* chain_json) {
         if (separator == std::string::npos || separator + 1 >= line.size()) return 0;
         const std::string payload = line.substr(0, separator);
         const std::string hash = line.substr(separator + 1);
-        if (hash.size() != 16) return 0;
+        // Version 1 used FNV-1a (16 hex chars); version 2 uses SHA-256 (64 hex chars).
+        if (hash.size() != 16 && hash.size() != 64) return 0;
         for (const char ch : hash) {
             if (!std::isxdigit(static_cast<unsigned char>(ch))) return 0;
         }

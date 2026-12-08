@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://originlabs1.github.io/origin-contracts/adapter-manifest.schema.json",
+  "title": "Origin Adapter Manifest",
+  "description": "A signed, versioned declaration of the capabilities an adapter provides. The domain consumes capabilities; it never learns the transport protocol. An adapter is discovered, verified, quarantined and explicitly enabled before any capability can run.",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "name",
+    "version",
+    "protocol",
+    "publisher",
+    "capabilities",
+    "isolation",
+    "network",
+    "contentHash",
+    "license",
+    "channel"
+  ],
+  "properties": {
+    "schema": { "const": "origin.adapter/v1" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(\\.[a-z0-9-]+)+$",
+      "description": "Stable reverse-DNS style identifier, for example com.example.calendar."
+    },
+    "name": { "type": "string", "minLength": 1 },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$"
+    },
+    "description": { "type": "string" },
+    "protocol": {
+      "enum": ["utcp", "mcp", "android-intent", "proot-cli", "http-openapi"],
+      "description": "Transport only. Policy, consent and provenance sit above every protocol."
+    },
+    "protocolVersion": { "type": "string" },
+    "publisher": {
+      "type": "object",
+      "required": ["name", "keyId"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "keyId": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "format": "uri" }
+      },
+      "additionalProperties": false
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/Capability" }
+    },
+    "isolation": {
+      "enum": ["in-process", "policy-process", "isolated-process", "remote"],
+      "description": "in-process is only for first-party tools; third-party code defaults to isolated-process or remote."
+    },
+    "network": { "$ref": "#/$defs/NetworkPolicy" },
+    "contentHash": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$",
+      "description": "Hash of the adapter package bytes as published."
+    },
+    "signature": {
+      "type": "string",
+      "description": "Publisher signature over contentHash and the canonical manifest."
+    },
+    "signatureAlgorithm": {
+      "enum": ["ed25519", "ecdsa-p256-sha256", "rsa-pss-sha256"]
+    },
+    "source": { "type": "string", "format": "uri" },
+    "license": { "type": "string", "minLength": 1 },
+    "licenseUrl": { "type": "string", "format": "uri" },
+    "minAppVersion": {
+      "type": "string",
+      "description": "Oldest Origin version that can safely load this manifest."
+    },
+    "channel": { "enum": ["verified", "experimental", "community"] },
+    "createdAt": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Unix epoch milliseconds."
+    },
+    "homepage": { "type": "string", "format": "uri" },
+    "issues": { "type": "string", "format": "uri" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "Capability": {
+      "type": "object",
+      "required": [
+        "name",
+        "title",
+        "inputSchema",
+        "risk",
+        "scopes",
+        "effects",
+        "idempotent"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$",
+          "description": "Stable capability name, for example calendar.create-event."
+        },
+        "title": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "inputSchema": { "$ref": "#/$defs/JsonSchema" },
+        "outputSchema": { "$ref": "#/$defs/JsonSchema" },
+        "risk": { "enum": ["low", "medium", "high"] },
+        "scopes": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true,
+          "description": "Named permissions the user can understand, for example calendar.events.write."
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "reads-local",
+              "writes-local",
+              "reads-network",
+              "writes-network",
+              "spawns-process",
+              "uses-device",
+              "spends-money",
+              "irreversible",
+              "reads-secrets"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "idempotent": { "type": "boolean" },
+        "requiresConsent": {
+          "type": "boolean",
+          "description": "True when policy cannot auto-approve even at low risk."
+        },
+        "timeoutMs": { "type": "integer", "minimum": 1 },
+        "reversible": { "type": "boolean" },
+        "deprecated": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "NetworkPolicy": {
+      "type": "object",
+      "required": ["egress"],
+      "properties": {
+        "egress": { "enum": ["none", "allowlist", "any"] },
+        "hosts": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Required when egress is allowlist. Exact host names, no wildcards by default."
+        },
+        "schemes": {
+          "type": "array",
+          "items": { "enum": ["https", "http", "wss"] },
+          "uniqueItems": true
+        },
+        "maxRequestBytes": { "type": "integer", "minimum": 0 },
+        "maxResponseBytes": { "type": "integer", "minimum": 0 },
+        "credentials": { "enum": ["none", "user-configured", "device-bound"] }
+      },
+      "additionalProperties": false
+    },
+    "JsonSchema": {
+      "type": "object",
+      "description": "A JSON Schema 2020-12 document describing the capability input or output."
+    }
+  }
+}

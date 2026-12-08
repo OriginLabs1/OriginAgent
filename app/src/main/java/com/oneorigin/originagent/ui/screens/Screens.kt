@@ -868,7 +868,10 @@ fun SettingsScreen(
                 GlassCard(Modifier.fillMaxWidth()) {
                     Text("ABOUT", style = MaterialTheme.typography.labelSmall, color = Aurora.Mint)
                     Spacer(Modifier.size(8.dp))
-                    Text("Origin Agent v0.0.3 · Aurora design", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Origin Agent v${com.oneorigin.originagent.BuildConfig.VERSION_NAME} · Satin design",
+                        style = MaterialTheme.typography.titleMedium
+                    )
                     Text(
                         "Universal intelligence. Trustworthy execution. Human empowerment.",
                         style = MaterialTheme.typography.bodySmall,

@@ -1,5 +1,10 @@
 # Model Registry — Origin AI
 
+> **User-facing surface:** the **Model Chamber** — see [`MODEL_CHAMBER.md`](MODEL_CHAMBER.md)
+> and [`origin-design/spec/model-chamber.md`](../origin-design/spec/model-chamber.md).
+> The signed catalogue schema lives in
+> [`origin-contracts/schemas/model-catalog.schema.json`](../origin-contracts/schemas/model-catalog.schema.json).
+>
 > Candidates, **not** a performance ranking. No weights are bundled in the APK.
 >
 > **Product rule (v0.0.4):** Origin Agent suggests only verified models it can fetch and run

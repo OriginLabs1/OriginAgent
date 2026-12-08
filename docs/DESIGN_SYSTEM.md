@@ -1,15 +1,17 @@
-# Origin Agent design system — Satin (v0.0.4)
+# Origin Agent design system — Satin v1
 
-> The native app's identity from v0.0.4. Aurora remains the identity of the product website
-> (`site/`), which is intentionally unchanged; the phone app now looks and feels different.
-> The Constitution remains the source of truth for behavior.
+> Satin v1 is the native app's identity. Aurora remains the identity of the product website
+> (`site/`), which is intentionally unchanged. The canonical machine-readable tokens live in
+> [`origin-design/tokens/satin.tokens.json`](../origin-design/tokens/satin.tokens.json); this
+> page is the human-readable rationale.
 
-## 1. Why a new look
+## 1. Why this look
 
-The v0.0.3 Aurora interface was luminous but too declarative for daily work. The v0.0.4
-native app borrows OpenDuet's restraint: neutral paper/graphite surfaces, one violet accent
-reserved for attention, and four status colours reserved for status. The result is quieter,
-faster to read, and clearly distinct from the marketing site.
+Earlier interfaces were luminous and declarative, which read well in a demo and poorly during
+daily work. Satin v1 is warm paper in daylight and warm graphite at night, with a single
+**Lime** action accent borrowed from Origin Browser. Status colours carry meaning only; the
+original **Patina (verdigris)** is retained as the success and Verified signal. The result is
+quieter, faster to read, visibly part of the Origin family, and distinct from the marketing site.
 
 Satin makes four ideas visible:
 
@@ -23,19 +25,40 @@ Satin makes four ideas visible:
 ### Satin Night (default dark)
 | Token | Value | Role |
 |---|---|---|
-| Canvas | `#111113` | Quiet graphite background |
-| Surface | `#1C1C1F` | Cards, dialogs, composer |
-| Bubble | `#26262B` | User turns and tonal tiles |
-| Accent | `#B49AE8` | Active control only |
-| Ink | `#F4F4F5` | Primary text |
-| Ink 2 | `#A1A1AA` | Secondary text |
-| Done / Needs / Working / Stopped | Green / amber / blue / red (dark variants) | Status only |
+| Canvas | `#0D0F0F` | Warm graphite background |
+| Surface | `#151818` | Cards, dialogs, composer |
+| Bubble | `#1D2121` | User turns and tonal tiles |
+| Accent (Lime) | `#B9F26D` | Active control only; on-accent ink `#0B120E` |
+| Ink | `#F2F0EB` | Primary text |
+| Ink 2 | `#A7A39C` | Secondary text |
+| Line | `#2A2E2E` | Hairlines and dividers |
+| Done / Needs / Working / Stopped | `#6FD8C4` / `#D8A46A` / `#7FB4F0` / `#FF8A80` | Status only |
 
 ### Satin Day (light companion)
-A warm-neutral `#F6F6F8` canvas, white surfaces and one violet `#6430AB` accent. Both
-schemes are checked for WCAG AA on primary text surfaces (`AuroraContrastTest`, kept as the
-compatibility test name). Material You dynamic color remains opt-in; the Satin status tokens
-stay stable so meaning survives wallpaper-derived schemes.
+A warm-paper `#F6F4F0` canvas, white surfaces and one deep olive-lime `#3F5D18` accent on an
+`#EFF6DC` soft container; lime is never used as text on paper without that darkening. The
+Patina success pair is `#1E6B60` on `#DCEEE9`. Status pairs use tuned soft surfaces so text
+meets WCAG AA. Both schemes are checked by `AuroraContrastTest` (the compatibility test name).
+Material You dynamic color remains opt-in and is **off by default**; the Lime accent and Satin
+status tokens stay stable so meaning survives any wallpaper-derived scheme.
+
+### Origin family adoption
+Origin Browser established a green-black / ivory / lime / copper palette. Agent adopts its
+**accent and semantics**, but keeps warm neutrals so the two products feel related rather than
+identical:
+
+| Token | Value | Agent role |
+|---|---|---|
+| Lime | `#B9F26D` dark · `#3F5D18` light | **Single action accent** — primary action, focus, selection |
+| Copper | `#D8A46A` dark · `#8A5A1E` light | Warning / needs attention (replaces generic amber) |
+| Moss | `#7FA98B` dark · `#4F6B57` light | Secondary and data-visualisation series only |
+| Patina | `#6FD8C4` dark · `#1E6B60` light | **Success and Verified seal** (Agent-native, not an action accent) |
+| Ivory | `#F2EEE3` | Already matches Satin ink `#F2F0EB` |
+
+There is still exactly one interactive accent: lime. Patina reads as proof and completion, so a
+verified model can never be mistaken for a primary button. Agent keeps its warm-paper/warm-graphite
+neutrals; the green-black canvas is intentionally not imported, because warmth is the Agent
+counterpoint.
 
 ## 3. Shape and depth
 
@@ -68,7 +91,7 @@ stay stable so meaning survives wallpaper-derived schemes.
 | `DuetDock` | Chat / Tasks / Make / Channels with overflow menu |
 | `DuetTopBar` / `SectionLabel` | Typographic hierarchy |
 | `StatusChip` | One status language (ready, needs input, working, problem, neutral) |
-| `DuetModelChip` / `ModelLibraryDialog` | Always-truthful active model control and Satin model library |
+| `DuetModelChip` / `ModelLibraryDialog` | Always-truthful active model control and the Model Chamber |
 | `SuggestionPills` | Low-friction conversation starters |
 | `OrbButton` / `VoiceSheet` | Opt-in platform dictation with honest unavailable states |
 | `DuetTextField` / `DuetPrimaryButton` | Pill-shaped controls |
@@ -77,6 +100,7 @@ stay stable so meaning survives wallpaper-derived schemes.
 ## 7. OpenDuet-inspired workspace
 
 - **Chat** opens with a truthful "today" brief and short, paragraph-per-thought replies.
+  Deterministic tools answer with zero setup and are labelled **"Local tools · no model"**.
 - **Tasks** is a local board with Up next → Working → Ready for review → Resolved states.
 - **Make** creates editable local drafts (design system, design brief, dashboard, slides,
   document, page) from explicit templates. Templates are labelled local drafts; no output is
@@ -104,4 +128,4 @@ workspace and voice, not a reimplementation of its infrastructure.
 - No local model is suggested unless its weights can be installed and verified in one tap;
   imports are labelled as user-owned and validated locally.
 - `ATTEMPTED` is visually distinct from `VERIFIED`.
-- A redesign may change tokens and layout, but never the eight-stage trust pipeline.
+- A redesign may change tokens and layout, but never the ten-stage trust pipeline.

@@ -1,0 +1,83 @@
+{
+  "schema": "origin.adapter/v1",
+  "id": "com.example.calendar",
+  "name": "Example Calendar",
+  "version": "1.0.0",
+  "description": "Read and create calendar events through a user-approved local capability.",
+  "protocol": "utcp",
+  "protocolVersion": "1.1",
+  "publisher": {
+    "name": "Example Publisher",
+    "keyId": "ed25519:example-publisher-2026",
+    "url": "https://example.com/publisher"
+  },
+  "capabilities": [
+    {
+      "name": "calendar.list-events",
+      "title": "List events",
+      "description": "List events in a time range without modifying the calendar.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["from", "to"],
+        "properties": {
+          "from": { "type": "string", "format": "date-time" },
+          "to": { "type": "string", "format": "date-time" }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["events"],
+        "properties": {
+          "events": { "type": "array", "items": { "type": "object" } }
+        }
+      },
+      "risk": "low",
+      "scopes": ["calendar.events.read"],
+      "effects": ["reads-local"],
+      "idempotent": true,
+      "requiresConsent": false,
+      "timeoutMs": 5000,
+      "reversible": true
+    },
+    {
+      "name": "calendar.create-event",
+      "title": "Create event",
+      "description": "Create one event in the user's calendar.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["title", "start", "end"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1 },
+          "start": { "type": "string", "format": "date-time" },
+          "end": { "type": "string", "format": "date-time" }
+        },
+        "additionalProperties": false
+      },
+      "risk": "medium",
+      "scopes": ["calendar.events.write"],
+      "effects": ["writes-local"],
+      "idempotent": false,
+      "requiresConsent": true,
+      "timeoutMs": 5000,
+      "reversible": true
+    }
+  ],
+  "isolation": "isolated-process",
+  "network": {
+    "egress": "none",
+    "schemes": [],
+    "credentials": "none"
+  },
+  "contentHash": "sha256:3b0f6a1c9d2e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a",
+  "signature": "ed25519:example-signature-over-content-hash-and-manifest",
+  "signatureAlgorithm": "ed25519",
+  "source": "https://example.com/adapters/calendar-1.0.0.origin-adapter",
+  "license": "Apache-2.0",
+  "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0",
+  "minAppVersion": "0.0.5",
+  "channel": "verified",
+  "createdAt": 1765000000000,
+  "homepage": "https://example.com/calendar",
+  "issues": "https://example.com/calendar/issues"
+}

@@ -2,6 +2,7 @@ package com.oneorigin.originagent
 
 import androidx.compose.ui.graphics.Color
 import com.oneorigin.originagent.ui.theme.Aurora
+import com.oneorigin.originagent.ui.theme.Duet
 import com.oneorigin.originagent.ui.theme.OriginDarkColors
 import com.oneorigin.originagent.ui.theme.OriginLightColors
 import org.junit.Assert.assertEquals
@@ -9,8 +10,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The Aurora redesign promises accessible contrast in both palettes. These checks are
- * intentionally pure JVM computations, so they run in the normal unit-test task.
+ * Satin promises accessible contrast in both palettes. These checks are intentionally pure
+ * JVM computations, so they run in the normal unit-test task.
  */
 class AuroraContrastTest {
 
@@ -24,6 +25,10 @@ class AuroraContrastTest {
             "onSurface/surface contrast too low",
             contrast(OriginDarkColors.onSurface, OriginDarkColors.surface) >= 4.5
         )
+        assertTrue(
+            "onPrimary/primary contrast too low",
+            contrast(OriginDarkColors.onPrimary, OriginDarkColors.primary) >= 4.5
+        )
     }
 
     @Test
@@ -36,12 +41,73 @@ class AuroraContrastTest {
             "onSurface/surface contrast too low",
             contrast(OriginLightColors.onSurface, OriginLightColors.surface) >= 4.5
         )
+        assertTrue(
+            "onPrimary/primary contrast too low",
+            contrast(OriginLightColors.onPrimary, OriginLightColors.primary) >= 4.5
+        )
     }
 
     @Test
-    fun fallbackSchemeKeepsBrandIdentity() {
+    fun statusForegroundsMeetAaOnTheirSoftSurfaces() {
+        val lightPairs = listOf(
+            "success" to (Duet.DoneLight to Duet.DoneSoftLight),
+            "warning" to (Duet.NeedsLight to Duet.NeedsSoftLight),
+            "info" to (Duet.WorkingLight to Duet.WorkingSoftLight),
+            "danger" to (Duet.ProblemLight to Duet.ProblemSoftLight)
+        )
+        val darkPairs = listOf(
+            "success" to (Duet.DoneDark to Duet.DoneSoftDark),
+            "warning" to (Duet.NeedsDark to Duet.NeedsSoftDark),
+            "info" to (Duet.WorkingDark to Duet.WorkingSoftDark),
+            "danger" to (Duet.ProblemDark to Duet.ProblemSoftDark)
+        )
+        (lightPairs + darkPairs).forEach { (name, pair) ->
+            assertTrue(
+                "$name status contrast too low: ${contrast(pair.first, pair.second)}",
+                contrast(pair.first, pair.second) >= 4.5
+            )
+        }
+    }
+
+    @Test
+    fun originFamilyAccentsMeetAaOnTheirSurfaces() {
+        val pairs = listOf(
+            "verified light" to (Duet.VerifiedLight to Duet.VerifiedSoftLight),
+            "verified dark" to (Duet.VerifiedDark to Duet.VerifiedSoftDark),
+            "verified solid dark" to (Duet.OnVerifiedSolidDark to Duet.VerifiedDark),
+            "moss light" to (Duet.MossLight to OriginLightColors.background),
+            "moss dark" to (Duet.MossDark to OriginDarkColors.surface)
+        )
+        pairs.forEach { (name, pair) ->
+            assertTrue(
+                "$name contrast too low: ${contrast(pair.first, pair.second)}",
+                contrast(pair.first, pair.second) >= 4.5
+            )
+        }
+    }
+
+    @Test
+    fun warningUsesTheWarmCopperFamily() {
+        assertTrue("light warning should lean warm", Duet.NeedsLight.red > Duet.NeedsLight.blue)
+        assertTrue("dark warning should lean warm", Duet.NeedsDark.red > Duet.NeedsDark.blue)
+    }
+
+    @Test
+    fun primaryUsesTheOriginLimeAccent() {
+        listOf(OriginDarkColors.primary, OriginLightColors.primary).forEach { lime ->
+            assertTrue("lime accent should lean green", lime.green > lime.red)
+            assertTrue("lime accent should lean green", lime.green > lime.blue)
+        }
+        // Success/verified stays Patina so it cannot be confused with the lime action accent.
+        assertEquals(Duet.DoneDark, Duet.VerifiedDark)
+        assertTrue(OriginDarkColors.primary != OriginDarkColors.error)
+    }
+
+    @Test
+    fun fallbackSchemeKeepsSatinIdentity() {
         assertEquals(Aurora.Violet, OriginDarkColors.primary)
-        assertEquals(Aurora.Mint, OriginDarkColors.secondary)
+        assertEquals(Duet.AccentLight, OriginLightColors.primary)
+        assertEquals(Duet.CanvasLight, OriginLightColors.background)
         assertTrue(OriginLightColors.primary != OriginLightColors.background)
     }
 

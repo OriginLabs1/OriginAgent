@@ -78,10 +78,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             val app = application as OriginAgentApplication
             val vm: AgentViewModel = viewModel(factory = OriginViewModelFactory(app))
+            // Observe the single UI state at the root so theme, motion and dynamic colour
+            // change immediately when the user toggles them in Settings.
+            val ui by vm.ui.collectAsStateWithLifecycle()
             OriginTheme(
-                themeMode = vm.ui.value.themeMode,
-                dynamicColor = vm.ui.value.dynamicColor,
-                reducedMotion = vm.ui.value.reducedMotion
+                themeMode = ui.themeMode,
+                dynamicColor = ui.dynamicColor,
+                reducedMotion = ui.reducedMotion
             ) {
                 OriginAgentApp(vm)
             }
@@ -105,7 +108,7 @@ private sealed interface Screen {
 @Composable
 private fun OriginAgentApp(vm: AgentViewModel) {
     val context = LocalContext.current
-    val ui by vm.ui
+    val ui by vm.ui.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var screen by remember { mutableStateOf<Screen>(Screen.Main(DuetTab.CHAT)) }
     var menuOpen by remember { mutableStateOf(false) }
@@ -325,7 +328,7 @@ private fun OriginAgentApp(vm: AgentViewModel) {
             text = {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     MenuRow("Setup") { setupOpen = true; menuOpen = false }
-                    MenuRow("Get a model") { vm.openModelPicker(); menuOpen = false }
+                    MenuRow("Model Chamber") { vm.openModelPicker(); menuOpen = false }
                     MenuRow("Import a .gguf file") {
                         menuOpen = false
                         importLauncher.launch(arrayOf("*/*"))

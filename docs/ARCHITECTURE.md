@@ -23,21 +23,25 @@ The UI never talks directly to tools or engines; everything goes through the
 
 ## 2. Execution contract
 
-The same eight stages apply to every consequential action:
+The same ten stages apply to every consequential action. The machine-readable envelope lives in
+[`origin-contracts/schemas/harness-stage-event.schema.json`](../origin-contracts/schemas/harness-stage-event.schema.json).
 
 | # | Stage | Artifact | Failure behavior |
 |---|---|---|---|
-| 1 | Intent | `Intent` (source, text, timestamp) | Reject malformed input |
-| 2 | Plan | `Plan` (ordered `PlanStep`s, risk) | Emit `Rejected` event |
-| 3 | Authorization | `AuthorizationDecision` per step | Step is `BLOCKED`; no execution |
-| 4 | Execute | `ToolResult` or `GenerationResult` | `FAILED` with typed error |
-| 5 | Verify | `Verification` (checks + verdict) | `ATTEMPTED`, never `VERIFIED` |
-| 6 | Persist | Memory entries | Keep result, report persistence error |
-| 7 | Provenance | Hash-chained `ProvenanceRecord`s | Chain stays verifiable |
-| 8 | Result | `HarnessResult` + final answer | User sees exactly what happened |
+| 1 | Observe | `Observation` (source, channels, redactions) | Record what was seen; never widen scope |
+| 2 | Understand | Normalized goal, entities, confidence | Decline honestly when the goal is unclear |
+| 3 | Intent | `Intent` (source, text, timestamp) | Reject malformed input |
+| 4 | Plan | `Plan` (ordered `PlanStep`s, risk) | Emit `Rejected` event |
+| 5 | Authorize | `AuthorizationDecision` per step | Step is `BLOCKED`; no execution |
+| 6 | Execute | `ToolResult` or `GenerationResult` | `FAILED` with typed error |
+| 7 | Verify | `Verification` (checks + verdict) | `ATTEMPTED`, never `VERIFIED` |
+| 8 | Persist | Memory entries | Keep result, report persistence error |
+| 9 | Provenance | Hash-chained `ProvenanceRecord`s | Chain stays verifiable |
+| 10 | Result | `HarnessResult` + final answer | User sees exactly what happened |
 
 **Attempted ≠ verified.** The UI renders these states distinctly and never claims success
-for a blocked or failed action.
+for a blocked or failed action. Observe, Understand and Intent may be deterministic and cheap;
+they still produce the same event envelope so a run can be replayed end to end.
 
 ## 3. Intelligence layers
 
@@ -45,7 +49,9 @@ for a blocked or failed action.
 A rule-based engine handles capability questions, arithmetic routing, trust status and
 unknown-request declines for tools and status. It needs no model, network or native library.
 It is deliberately **not chat-capable**: `chatCapable = false`, and the harness never calls it
-for `engine.generate`. This keeps the app useful without AI while making the chat boundary honest.
+for `engine.generate`. Deterministic tool-only intents (time, date, calculator, notes, local
+knowledge search, status) run with zero setup and are labelled **"Local tools · no model"**.
+Free-form conversation still requires a real model; nothing rule-based imitates one.
 
 ### 3.2 Real AI engines
 `InferenceEngine` is the only contract the harness knows. Chat-capable adapters:
@@ -73,7 +79,19 @@ and exposes it as a real local engine. Both kinds coexist and switching is a loc
 ### 3.3 Native C/C++ layer
 `src/main/cpp` contains a dependency-free library for provenance hashing, canonicalization
 and intent normalization, exposed through JNI. Kotlin implementations mirror it as a
-fallback, so the APK remains functional even if the native library is absent.
+fallback, so the APK remains functional even if the native library is absent. The native
+structural check accepts both legacy FNV-1a (16 hex) and SHA-256 (64 hex) hashes; Kotlin remains
+authoritative for version-2 records.
+
+### 3.4 Provenance and credentials
+- **Provenance v2.** New records use SHA-256 over a canonical, length-prefixed payload
+  reconstructed from `id`, `action`, `actor`, `subjectId`, `details`, `timestamp` and
+  `previousHash`. A cached `payload` is never trusted on read, so editing any field invalidates
+  the record. Legacy FNV-1a records still verify, and the chain never appends across a damaged line.
+- **Credentials at rest.** Remote adapter API keys are encrypted with AES-256-GCM under a
+  non-exportable Android Keystore key (`v1:` prefix). Legacy plaintext values are read once and
+  re-encrypted on the next save; if encryption is unavailable the value is removed rather than
+  stored in clear text.
 
 ## 4. Data model
 
@@ -90,11 +108,14 @@ No records leave the device unless the user explicitly shares an export.
 
 ## 5. UI system
 
-- **Satin** design system (v0.0.4) over Material You: graphite/paper canvases, quiet cards,
-  status-only colours, short paragraph replies and a floating four-tab dock.
-- Dynamic color on Android 12+ remains user-controlled; Satin status semantics stay stable.
+- **Satin v1** design system over Material You: warm-paper neutrals, a single Lime action accent
+  (from Origin Browser), Patina reserved for success/verified, quiet cards, status-only colours,
+  short paragraph replies and a floating four-tab dock. Canonical tokens live in
+  [`origin-design/tokens/satin.tokens.json`](../origin-design/tokens/satin.tokens.json).
+- Dynamic color on Android 12+ remains user-controlled and is now off by default; the Lime accent
+  and Satin status semantics stay stable regardless of wallpaper tint.
 - New primitives live in `ui/components/DuetKit.kt`; workspace screens live in
-  `ui/screens/DuetScreens.kt`; the Satin model library lives in
+  `ui/screens/DuetScreens.kt`; the **Model Chamber** lives in
   `ui/screens/ModelLibraryDialog.kt`; legacy secondary dialogs remain in `ui/screens/Screens.kt`;
   navigation and global dialogs live in `MainActivity.kt`.
 - Motion: the mic orb's spring pulse only while listening; disabled by Reduce motion.
@@ -105,12 +126,26 @@ No records leave the device unless the user explicitly shares an export.
 
 - Gradle wrapper + pinned plugin versions for reproducible builds.
 - CI builds, tests and attaches a minified release APK to GitHub Releases on tags.
+- Release signing is environment-driven (`ORIGIN_KEYSTORE_*`); without it the build falls back to
+  the debug key and warns, so an APK is publishable only when `apksigner` shows the release
+  certificate. See [`SIGNING.md`](SIGNING.md).
 - F-Droid metadata mirrors the build. **Google Play is deliberately excluded.**
 
-## 7. Invariants (tests enforce these)
+## 7. Shared artifacts
+
+These staging directories are intended to become shared repositories as OriginStudio grows.
+They are contracts, not app dependencies; the app may implement them incrementally.
+
+| Artifact | Contents | Status |
+|---|---|---|
+| [`origin-design/`](../origin-design/README.md) | Satin tokens, component specs, Model Chamber UX | Seeded |
+| [`origin-contracts/`](../origin-contracts/README.md) | 10-stage events, adapter manifest, capability call, model catalogue, provenance record, examples | Seeded |
+
+## 8. Invariants (tests enforce these)
 
 1. No tool executes without an authorization decision.
-2. Provenance chain verifies after a clean round trip and fails after tampering.
+2. Provenance chain verifies after a clean round trip and fails after any field edit or reorder.
 3. Unknown tools are rejected; unavailable AI engines report typed errors with no deterministic chat fallback.
 4. Offline tools produce identical results with and without network.
 5. Export contains all user-created memory and provenance records.
+6. Credentials are never persisted in plain text; a failed encryption removes the value.

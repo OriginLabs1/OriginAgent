@@ -12,7 +12,29 @@ import com.oneorigin.originagent.util.Ids
  */
 class Planner {
 
-    fun plan(intent: Intent): Plan {
+    /**
+     * True for requests a deterministic local tool can answer without a model. These keep
+     * working on first launch, with zero setup and no network.
+     */
+    fun isToolOnly(text: String): Boolean {
+        val trimmed = text.trim()
+        return REMEMBER.matches(trimmed) ||
+            MY_NOTES.matches(trimmed) ||
+            isCalculation(trimmed) ||
+            TIME.matches(trimmed) ||
+            KNOWLEDGE.matches(trimmed) ||
+            trimmed.contains("constitution", true) ||
+            STATUS.containsMatchIn(trimmed) ||
+            trimmed.contains("what can you do", true) ||
+            MODELS.containsMatchIn(trimmed)
+    }
+
+    /**
+     * @param includeGeneration when false, a tool-only request is planned without the model
+     * step. Conversational requests still need a real model; the caller must not use false
+     * to imitate one.
+     */
+    fun plan(intent: Intent, includeGeneration: Boolean = true): Plan {
         val text = intent.text.trim()
         val primary = when {
             REMEMBER.matches(text) -> PlanStep(
@@ -71,16 +93,21 @@ class Planner {
 
         val steps = when (primary.toolId) {
             "engine.generate" -> listOf(primary)
-            "system.status" -> listOf(
-                primary,
-                PlanStep(
-                    id = Ids.next("step"),
-                    description = "Report engine availability",
-                    toolId = "model.status"
-                ),
-                generationStep(text)
-            )
-            else -> listOf(primary, generationStep(text))
+            "system.status" -> buildList {
+                add(primary)
+                add(
+                    PlanStep(
+                        id = Ids.next("step"),
+                        description = "Report engine availability",
+                        toolId = "model.status"
+                    )
+                )
+                if (includeGeneration) add(generationStep(text))
+            }
+            else -> buildList {
+                add(primary)
+                if (includeGeneration) add(generationStep(text))
+            }
         }
 
         return Plan(
@@ -110,7 +137,14 @@ class Planner {
     companion object {
         private val REMEMBER = Regex("(?i)^(?:please\\s+)?(?:remember|note|save)(?:\\s+that)?[\\s:]+(.+)")
         private val MY_NOTES = Regex("(?i)^(?:show|find|search)(?:\\s+my)?\\s+notes?(?:\\s+(?:about|for)\\s+(.+))?")
-        private val TIME = Regex("(?i)^(?:what(?:'s| is)|tell me) the (?:current )?(?:time|date)(?:\\s+(utc|local))?.*")
+        private val TIME = Regex(
+            "(?i)^(?:" +
+                "what(?:'s| is)?\\s+(?:the\\s+)?(?:current\\s+)?(?:time|date)(?:\\s+(?:is\\s+it|today))?" +
+                "|(?:tell|show)\\s+me\\s+the\\s+(?:current\\s+)?(?:time|date)" +
+                "|(?:current\\s+)?time(?:\\s+now)?" +
+                "|today'?s?\\s+date" +
+                ")[\\s!.?]*$"
+        )
         private val KNOWLEDGE = Regex("(?i)^(?:search|find|explain|tell me about)\\s+(.+)")
         private val CALC_PREFIX = Regex("(?i)^(?:calculate|compute|solve|what is|what's)\\s+")
         private val STATUS = Regex("(?i)status|capabilit|how does .*work|trust|provenance|verif")

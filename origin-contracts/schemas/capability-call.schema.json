@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://originlabs1.github.io/origin-contracts/capability-call.schema.json",
+  "title": "Origin Capability Call",
+  "description": "The request and result envelope for a single capability invocation. A call carries the authorization decision that allowed it; a result carries the verification state that followed it.",
+  "oneOf": [
+    { "$ref": "#/$defs/Call" },
+    { "$ref": "#/$defs/Result" }
+  ],
+  "$defs": {
+    "Call": {
+      "type": "object",
+      "required": [
+        "schema",
+        "kind",
+        "callId",
+        "adapterId",
+        "capability",
+        "arguments",
+        "actor",
+        "authorization"
+      ],
+      "properties": {
+        "schema": { "const": "origin.capability.call/v1" },
+        "kind": { "const": "call" },
+        "callId": { "type": "string", "minLength": 1 },
+        "runId": { "type": "string", "minLength": 1 },
+        "stepId": { "type": "string", "minLength": 1 },
+        "adapterId": { "type": "string", "minLength": 1 },
+        "capability": { "type": "string", "minLength": 1 },
+        "arguments": { "type": "object" },
+        "actor": { "enum": ["user", "agent", "subagent", "system"] },
+        "authorization": { "$ref": "#/$defs/Authorization" },
+        "deadlineMs": { "type": "integer", "minimum": 1 },
+        "dryRun": {
+          "type": "boolean",
+          "description": "When true the adapter must not cause external effects."
+        }
+      },
+      "additionalProperties": false
+    },
+    "Result": {
+      "type": "object",
+      "required": [
+        "schema",
+        "kind",
+        "callId",
+        "status",
+        "startedAt",
+        "finishedAt"
+      ],
+      "properties": {
+        "schema": { "const": "origin.capability.call/v1" },
+        "kind": { "const": "result" },
+        "callId": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["ok", "failed", "blocked", "timeout", "cancelled"] },
+        "output": { "type": "object" },
+        "error": { "$ref": "#/$defs/Error" },
+        "startedAt": { "type": "integer", "minimum": 0 },
+        "finishedAt": { "type": "integer", "minimum": 0 },
+        "verification": { "$ref": "#/$defs/Verification" },
+        "provenanceRecordId": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "Authorization": {
+      "type": "object",
+      "required": ["decision", "decidedBy"],
+      "properties": {
+        "decision": { "enum": ["granted", "denied", "not_required", "pending"] },
+        "decidedBy": { "enum": ["policy", "user", "system"] },
+        "consentId": { "type": "string" },
+        "scopes": {
+          "type": "array",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "Error": {
+      "type": "object",
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "message": { "type": "string", "minLength": 1 },
+        "retryable": { "type": "boolean" },
+        "detail": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "Verification": {
+      "type": "object",
+      "required": ["passed", "checks"],
+      "properties": {
+        "passed": { "type": "boolean" },
+        "checks": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "recordId": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

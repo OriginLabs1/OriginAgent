@@ -12,6 +12,7 @@ import com.oneorigin.originagent.models.ImportedModels
 import com.oneorigin.originagent.models.ModelRegistry
 import com.oneorigin.originagent.util.JsonCodec
 import com.oneorigin.originagent.util.ModelDownloadManager
+import com.oneorigin.originagent.util.PassThroughSecretCipher
 import com.oneorigin.originagent.util.RemoteModelConfigStore
 import com.oneorigin.originagent.util.SettingsStore
 import kotlinx.coroutines.runBlocking
@@ -84,7 +85,7 @@ class ImportedModelTest {
         val context = FakeContext(prefs, dir)
         val store = ImportedModelStore(context)
         val settings = SettingsStore(context)
-        val remote = RemoteModelConfigStore(context)
+        val remote = RemoteModelConfigStore(context, PassThroughSecretCipher)
         val downloads = ModelDownloadManager(context)
         val registry = ModelRegistry(settings, remote, downloads, store)
 

@@ -30,11 +30,12 @@ import com.oneorigin.originagent.ui.components.DuetPrimaryButton
 import com.oneorigin.originagent.ui.components.SectionLabel
 import com.oneorigin.originagent.ui.components.StatusChip
 import com.oneorigin.originagent.ui.components.StatusTone
+import com.oneorigin.originagent.ui.theme.verifiedSealColor
 
 /**
- * The Satin model library: a small verified download, trusted browsing, device import and
- * explicit switching. Everything here is local until the user taps an action; no template
- * makes a network request by itself.
+ * The Model Chamber: a small verified download, trusted browsing, device import and explicit
+ * switching. Everything here is local until the user taps an action; no template makes a
+ * network request by itself.
  */
 @Composable
 fun ModelLibraryDialog(
@@ -65,7 +66,16 @@ fun ModelLibraryDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Get a model", style = MaterialTheme.typography.titleLarge) },
+        title = {
+            Column {
+                Text(
+                    "MODEL CHAMBER",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text("Verified models for your device", style = MaterialTheme.typography.titleLarge)
+            }
+        },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
@@ -237,7 +247,7 @@ private fun LocalModelCard(
                 Text(
                     "Weights verified · offline ready",
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = verifiedSealColor()
                 )
             }
             else -> {

@@ -1,0 +1,92 @@
+{
+  "schema": "origin.model-catalog/v1",
+  "updatedAt": 1765000000000,
+  "channel": "verified",
+  "source": "https://originlabs1.github.io/origin-contracts/catalogs/verified.json",
+  "signature": "ed25519:example-catalog-signature",
+  "models": [
+    {
+      "id": "local.smollm2-135m",
+      "displayName": "SmolLM2 135M",
+      "family": "SmolLM2",
+      "publisher": "HuggingFaceTB",
+      "description": "Small, fast starter model for basic conversation on a phone.",
+      "license": {
+        "name": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "commercialUse": true
+      },
+      "quantization": "Q4_K_M",
+      "sizeBytes": 105906176,
+      "sha256": "1f2e3d4c5b6a798807162534435261708f9e0d1c2b3a49586776859403a2b1c0",
+      "source": {
+        "url": "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct-GGUF",
+        "publisher": "HuggingFaceTB",
+        "channel": "verified"
+      },
+      "runtime": {
+        "engine": "llama.cpp",
+        "format": "gguf",
+        "quantization": "Q4_K_M",
+        "abis": ["arm64-v8a", "armeabi-v7a", "x86_64"],
+        "minAppVersion": "0.0.4"
+      },
+      "contextTokens": 1024,
+      "parametersBillions": 0.135,
+      "languages": ["en"],
+      "capabilities": ["chat"],
+      "limitations": "Short answers only; limited reasoning and world knowledge.",
+      "collections": ["starter"],
+      "channel": "verified",
+      "signature": {
+        "status": "verified",
+        "keyId": "ed25519:origin-catalog-2026"
+      },
+      "researchOnly": false
+    },
+    {
+      "id": "local.qwen2.5-0.5b",
+      "displayName": "Qwen2.5 0.5B",
+      "family": "Qwen2.5",
+      "publisher": "Qwen",
+      "description": "Small multilingual model with stronger instruction following than the starter.",
+      "license": {
+        "name": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "commercialUse": true
+      },
+      "quantization": "Q4_K_M",
+      "sizeBytes": 397410304,
+      "sha256": "2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f70819",
+      "source": {
+        "url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+        "publisher": "Qwen",
+        "channel": "verified"
+      },
+      "runtime": {
+        "engine": "llama.cpp",
+        "format": "gguf",
+        "quantization": "Q4_K_M",
+        "abis": ["arm64-v8a", "x86_64"],
+        "minAppVersion": "0.0.4"
+      },
+      "contextTokens": 2048,
+      "parametersBillions": 0.5,
+      "languages": ["en", "zh", "es", "fr", "de", "ja"],
+      "capabilities": ["chat"],
+      "limitations": "May be slow on low-memory devices with long context.",
+      "collections": ["balanced", "multilingual"],
+      "channel": "verified",
+      "signature": {
+        "status": "verified",
+        "keyId": "ed25519:origin-catalog-2026"
+      },
+      "expectedPerformance": {
+        "metric": "tokensPerSecond",
+        "value": 18.4,
+        "deviceRef": "Galaxy S9 (Exynos 9810), llama.cpp Q4_K_M, 1024-token context"
+      },
+      "researchOnly": false
+    }
+  ]
+}

@@ -14,8 +14,9 @@ class SettingsStore(context: Context) {
             .getOrDefault(ThemeMode.SYSTEM)
         set(value) = prefs.edit { putString("theme", value.name) }
 
+    /** Optional wallpaper tint; Satin's Lime accent is the default identity. */
     var dynamicColor: Boolean
-        get() = prefs.getBoolean("dynamic_color", true)
+        get() = prefs.getBoolean("dynamic_color", false)
         set(value) = prefs.edit { putBoolean("dynamic_color", value) }
 
     var reducedMotion: Boolean

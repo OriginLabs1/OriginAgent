@@ -1,0 +1,236 @@
+{
+  "$description": "Origin Satin design tokens. Semantic, accessible, light/dark, and shared by Origin Agent and OriginStudio. Components must consume semantic names, never raw hex.",
+  "meta": {
+    "name": "Satin",
+    "version": "1.2.0",
+    "status": "canonical",
+    "scheme": "light-dark",
+    "appliesTo": ["Origin Agent", "OriginStudio"],
+    "contrastTargets": {
+      "bodyText": "WCAG 2.2 AA (>= 4.5:1), AAA (>= 7:1) where practical",
+      "largeText": "WCAG 2.2 AA (>= 3:1)",
+      "uiComponent": "WCAG 2.2 AA (>= 3:1)",
+      "focusIndicator": ">= 3:1 against adjacent colors"
+    },
+    "dynamicColor": {
+      "default": false,
+      "rule": "Material You may tint surfaces, but the Lime accent and status semantics stay fixed."
+    }
+  },
+  "color": {
+    "light": {
+      "canvas": "#F6F4F0",
+      "surface": "#FFFFFF",
+      "surfaceRaised": "#FFFFFF",
+      "surfaceSunken": "#EFEBE4",
+      "surfaceOverlay": "#FFFFFF",
+      "ink": "#151514",
+      "inkMuted": "#5F5C56",
+      "inkSubtle": "#8A867E",
+      "inkInverse": "#F2F0EB",
+      "line": "#E2DDD5",
+      "lineStrong": "#C9C2B8",
+      "accent": "#3F5D18",
+      "accentHover": "#354F14",
+      "accentPressed": "#2B4210",
+      "onAccent": "#FFFFFF",
+      "accentSoft": "#EFF6DC",
+      "onAccentSoft": "#2F4A16",
+      "focus": "#3F5D18",
+      "selection": "#EFF6DC",
+      "scrim": "#151514"
+    },
+    "dark": {
+      "canvas": "#0D0F0F",
+      "surface": "#151818",
+      "surfaceRaised": "#1D2121",
+      "surfaceSunken": "#090B0B",
+      "surfaceOverlay": "#1D2121",
+      "ink": "#F2F0EB",
+      "inkMuted": "#A7A39C",
+      "inkSubtle": "#7A766F",
+      "inkInverse": "#151514",
+      "line": "#2A2E2E",
+      "lineStrong": "#3A4040",
+      "accent": "#B9F26D",
+      "accentHover": "#C9F98A",
+      "accentPressed": "#A6E057",
+      "onAccent": "#0B120E",
+      "accentSoft": "#1E2A16",
+      "onAccentSoft": "#DDF3B4",
+      "focus": "#B9F26D",
+      "selection": "#1E2A16",
+      "scrim": "#000000"
+    }
+  },
+  "status": {
+    "light": {
+      "success": "#1E6B60",
+      "successSoft": "#DCEEE9",
+      "onSuccessSoft": "#0B2A24",
+      "warning": "#8A5A1E",
+      "warningSoft": "#FBF1E4",
+      "onWarningSoft": "#6B4514",
+      "danger": "#B42318",
+      "dangerSoft": "#FBE6E3",
+      "onDangerSoft": "#8C1B12",
+      "info": "#1D5FA8",
+      "infoSoft": "#E3EEF9",
+      "onInfoSoft": "#154878"
+    },
+    "dark": {
+      "success": "#6FD8C4",
+      "successSoft": "#12312C",
+      "onSuccessSoft": "#D7F5EE",
+      "warning": "#D8A46A",
+      "warningSoft": "#2A1F12",
+      "onWarningSoft": "#F3D3AE",
+      "danger": "#FF8A80",
+      "dangerSoft": "#3A1512",
+      "onDangerSoft": "#FFD0CB",
+      "info": "#7FB4F0",
+      "infoSoft": "#122433",
+      "onInfoSoft": "#CFE4FA"
+    },
+    "meaning": {
+      "success": "Verified, complete, ready",
+      "warning": "Attempted, needs attention, degraded",
+      "danger": "Blocked, failed, destructive",
+      "info": "Neutral information, working, in progress"
+    },
+    "rule": "Status colour is never the only signal. Pair it with an icon and a text label. Status hues do not change under dynamic colour."
+  },
+  "dataViz": {
+    "palette": ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00", "#F0E442", "#999999"],
+    "secondary": { "light": "#4F6B57", "dark": "#7FA98B" },
+    "note": "Okabe–Ito colour-blind-safe palette. Moss is an optional secondary series, never a status colour. Use patterns or labels in addition to colour."
+  },
+  "trust": {
+    "verified": {
+      "light": "#1E6B60",
+      "lightSoft": "#DCEEE9",
+      "onLightSoft": "#0B2A24",
+      "dark": "#6FD8C4",
+      "darkSoft": "#12312C",
+      "onDarkSoft": "#D7F5EE",
+      "onSolidDark": "#06201C"
+    },
+    "rule": "Patina is reserved for success and the Verified seal. Lime is the action accent, so the proof signal never looks like a button."
+  },
+  "originFamily": {
+    "note": "Shared with Origin Browser. Lime is Agent's single interactive accent; Patina is retained as the success/verified signal.",
+    "browser": {
+      "void": "#070A08",
+      "deep": "#0B120E",
+      "surface": "#101812",
+      "surfaceHigh": "#17221A",
+      "line": "#243127",
+      "ivory": "#F2EEE3",
+      "lime": "#B9F26D",
+      "moss": "#7FA98B",
+      "copper": "#D8A46A"
+    },
+    "adopted": {
+      "lime": "primary action, focus and selection",
+      "copper": "warning / needs attention",
+      "moss": "secondary and data visualisation",
+      "ivory": "already matches Satin ink",
+      "patina": "Agent-native success and Verified seal"
+    }
+  },
+  "typography": {
+    "family": {
+      "sans": "system sans-serif",
+      "mono": "system monospace"
+    },
+    "scale": {
+      "displayLarge": { "sizeSp": 36, "lineHeightSp": 42, "weight": 600, "trackingSp": -1.2 },
+      "displayMedium": { "sizeSp": 30, "lineHeightSp": 36, "weight": 600, "trackingSp": -0.9 },
+      "displaySmall": { "sizeSp": 26, "lineHeightSp": 32, "weight": 600, "trackingSp": -0.7 },
+      "headlineMedium": { "sizeSp": 22, "lineHeightSp": 28, "weight": 600, "trackingSp": -0.4 },
+      "titleLarge": { "sizeSp": 19, "lineHeightSp": 25, "weight": 600, "trackingSp": -0.2 },
+      "titleMedium": { "sizeSp": 16, "lineHeightSp": 22, "weight": 500, "trackingSp": 0 },
+      "bodyLarge": { "sizeSp": 17, "lineHeightSp": 24, "weight": 400, "trackingSp": -0.2 },
+      "bodyMedium": { "sizeSp": 15, "lineHeightSp": 21, "weight": 400, "trackingSp": 0 },
+      "bodySmall": { "sizeSp": 13, "lineHeightSp": 18, "weight": 400, "trackingSp": 0 },
+      "labelLarge": { "sizeSp": 14, "lineHeightSp": 18, "weight": 500, "trackingSp": 0 },
+      "labelMedium": { "sizeSp": 12, "lineHeightSp": 16, "weight": 500, "trackingSp": 0 },
+      "labelSmall": { "sizeSp": 11, "lineHeightSp": 15, "weight": 500, "trackingSp": 0.6, "family": "mono" }
+    },
+    "rule": "No bundled or remote fonts in the mobile app. Respect system font scale; never clamp below 0.85x or above 2x."
+  },
+  "space": {
+    "unitDp": 4,
+    "scale": {
+      "0": 0,
+      "1": 4,
+      "2": 8,
+      "3": 12,
+      "4": 16,
+      "5": 20,
+      "6": 24,
+      "8": 32,
+      "10": 40,
+      "12": 48,
+      "16": 64
+    },
+    "screenGutterDp": 20,
+    "cardGapDp": 12
+  },
+  "radius": {
+    "xs": 8,
+    "sm": 12,
+    "md": 16,
+    "lg": 22,
+    "xl": 28,
+    "pill": 999
+  },
+  "elevation": {
+    "rule": "Prefer tonal surfaces and hairline outlines over shadows. Dark mode raises surfaces by tone, not by shadow.",
+    "levels": {
+      "0": "canvas",
+      "1": "surface",
+      "2": "surfaceRaised",
+      "3": "surfaceOverlay"
+    }
+  },
+  "motion": {
+    "durationMs": {
+      "instant": 0,
+      "fast": 120,
+      "standard": 200,
+      "emphasized": 300
+    },
+    "easing": {
+      "standard": "cubic-bezier(0.2, 0, 0, 1)",
+      "enter": "cubic-bezier(0.05, 0.7, 0.1, 1)",
+      "exit": "cubic-bezier(0.3, 0, 0.8, 0.15)",
+      "spring": "low-bounce spring"
+    },
+    "rule": "Motion explains state change only. Respect Reduce motion: replace movement with an instant or cross-fade change."
+  },
+  "iconography": {
+    "style": "outlined, 2dp stroke, rounded joins",
+    "sizesDp": [16, 20, 24],
+    "rule": "Every icon-only control has a semantic label. Status icons always accompany status text."
+  },
+  "layout": {
+    "windowSizeClasses": {
+      "compact": "< 600dp",
+      "medium": "600–839dp",
+      "expanded": ">= 840dp"
+    },
+    "tapTargetMinDp": 48,
+    "contentMaxWidthDp": 720,
+    "rule": "One design language, not one pixel layout. Use window size classes rather than device assumptions."
+  },
+  "lexicon": {
+    "models": "Model Chamber",
+    "provenance": "Ledger",
+    "plan": "Plan",
+    "subagents": "Fleet",
+    "commandPalette": "Palette",
+    "workspace": "Canvas",
+    "navigation": "Dock"
+  }
+}

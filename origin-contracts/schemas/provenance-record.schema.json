@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://originlabs1.github.io/origin-contracts/provenance-record.schema.json",
+  "title": "Origin Provenance Record",
+  "description": "One append-only record in the Origin ledger. Version 2 hashes a canonical payload reconstructed from the stored fields with SHA-256, so changing any field invalidates the record even when the stored payload is untouched.",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "sequence",
+    "at",
+    "action",
+    "actor",
+    "subjectId",
+    "details",
+    "previousHash",
+    "hash",
+    "hashAlg",
+    "canonicalization"
+  ],
+  "properties": {
+    "schema": { "const": "origin.provenance/v2" },
+    "id": { "type": "string", "minLength": 1 },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Zero-based position in the local chain."
+    },
+    "at": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Unix epoch milliseconds."
+    },
+    "action": { "type": "string", "minLength": 1 },
+    "actor": { "type": "string", "minLength": 1 },
+    "subjectId": { "type": "string" },
+    "details": { "type": "string" },
+    "previousHash": {
+      "type": "string",
+      "pattern": "^(?:[a-f0-9]{16}|[a-f0-9]{64})$",
+      "description": "Hash of the preceding record. All-zero for the first record."
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "hashAlg": { "const": "sha256" },
+    "canonicalization": { "const": "origin.canonical/v2" },
+    "payload": {
+      "type": "string",
+      "description": "Optional cached canonical payload. Readers must recompute it from the fields and never trust this value."
+    },
+    "signature": {
+      "type": "string",
+      "description": "Optional device-bound HMAC over the hash. Device attestation, not a portable proof."
+    },
+    "signatureScope": {
+      "enum": ["device", "none"]
+    },
+    "signatureKeyId": { "type": "string" }
+  },
+  "additionalProperties": false
+}

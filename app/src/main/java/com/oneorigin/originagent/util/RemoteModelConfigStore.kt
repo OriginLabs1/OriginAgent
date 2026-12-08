@@ -1,6 +1,7 @@
 package com.oneorigin.originagent.util
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.core.content.edit
 import java.util.UUID
 
@@ -29,8 +30,15 @@ data class StoredAdapter(
     val apiKey: String
 )
 
-/** Per-provider endpoint, model name and credential, stored only on this device. */
-class RemoteModelConfigStore(context: Context) {
+/**
+ * Per-provider endpoint, model name and credential, stored only on this device.
+ * Credentials are encrypted at rest by [SecretCipher]; endpoints and model names are not
+ * secret and stay readable so the UI can show what is configured.
+ */
+class RemoteModelConfigStore(
+    context: Context,
+    private val cipher: SecretCipher = KeystoreSecretCipher
+) {
     private val prefs = context.applicationContext.getSharedPreferences(
         "origin_remote_models",
         Context.MODE_PRIVATE
@@ -40,14 +48,14 @@ class RemoteModelConfigStore(context: Context) {
         RemoteModelConfig(
             endpoint = prefs.getString("$id.endpoint", defaultEndpoint) ?: defaultEndpoint,
             modelName = prefs.getString("$id.model", defaultModelName) ?: defaultModelName,
-            apiKey = prefs.getString("$id.key", "") ?: ""
+            apiKey = readKey(id)
         )
 
     fun save(id: String, endpoint: String, modelName: String, apiKey: String) {
         prefs.edit {
             putString("$id.endpoint", endpoint.trim())
             putString("$id.model", modelName.trim())
-            if (apiKey.isBlank()) remove("$id.key") else putString("$id.key", apiKey.trim())
+            writeKey(this, "$id.key", apiKey)
         }
     }
 
@@ -86,7 +94,7 @@ class RemoteModelConfigStore(context: Context) {
                 label = prefs.getString("$id.label", "Added adapter").orEmpty(),
                 endpoint = endpoint,
                 modelName = prefs.getString("$id.model", "").orEmpty(),
-                apiKey = prefs.getString("$id.key", "").orEmpty()
+                apiKey = readKey(id)
             )
         }
     }
@@ -110,7 +118,7 @@ class RemoteModelConfigStore(context: Context) {
             putString("$id.label", label.trim())
             putString("$id.endpoint", endpoint.trim())
             putString("$id.model", modelName.trim())
-            if (apiKey.isBlank()) remove("$id.key") else putString("$id.key", apiKey.trim())
+            writeKey(this, "$id.key", apiKey)
             putString("adapter.ids", (adapters().map { it.id } + id).joinToString(","))
         }
         return StoredAdapter(id, label.trim(), endpoint.trim(), modelName.trim(), apiKey.trim())
@@ -124,6 +132,29 @@ class RemoteModelConfigStore(context: Context) {
             remove("$id.key")
             putString("adapter.ids", adapters().filter { it.id != id }.map { it.id }.joinToString(","))
         }
+    }
+
+    /**
+     * Reads a credential and decrypts it. A value that cannot be decrypted is treated as
+     * absent rather than exposing ciphertext; the user can re-enter it.
+     */
+    private fun readKey(id: String): String {
+        val stored = prefs.getString("$id.key", "").orEmpty()
+        if (stored.isEmpty()) return ""
+        return cipher.decrypt(stored).orEmpty()
+    }
+
+    /**
+     * Encrypts before writing. If encryption is unavailable the key is removed instead of
+     * being silently stored in plain text.
+     */
+    private fun writeKey(editor: SharedPreferences.Editor, key: String, apiKey: String) {
+        if (apiKey.isBlank()) {
+            editor.remove(key)
+            return
+        }
+        val encrypted = runCatching { cipher.encrypt(apiKey.trim()) }.getOrNull()
+        if (encrypted.isNullOrBlank()) editor.remove(key) else editor.putString(key, encrypted)
     }
 
     /** Safe for JSON export: endpoint and model name only, credential masked. */

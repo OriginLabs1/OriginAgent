@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://originlabs1.github.io/origin-contracts/model-catalog.schema.json",
+  "title": "Origin Model Catalog",
+  "description": "The signed catalogue consumed by the Model Chamber. Every entry is a factual record of something Origin can fetch, verify and run on this device. Expected performance is optional and must name the reference device and measurement.",
+  "type": "object",
+  "required": ["schema", "updatedAt", "models"],
+  "properties": {
+    "schema": { "const": "origin.model-catalog/v1" },
+    "updatedAt": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Unix epoch milliseconds."
+    },
+    "channel": {
+      "enum": ["verified", "experimental", "community"],
+      "description": "Default channel for entries that do not override it."
+    },
+    "source": { "type": "string", "format": "uri" },
+    "signature": { "type": "string" },
+    "models": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/Model" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "Model": {
+      "type": "object",
+      "required": [
+        "id",
+        "displayName",
+        "family",
+        "publisher",
+        "license",
+        "quantization",
+        "sizeBytes",
+        "sha256",
+        "source",
+        "runtime",
+        "contextTokens",
+        "channel"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "displayName": { "type": "string", "minLength": 1 },
+        "family": { "type": "string", "minLength": 1 },
+        "publisher": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "license": {
+          "type": "object",
+          "required": ["name"],
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "url": { "type": "string", "format": "uri" },
+            "commercialUse": { "type": "boolean" }
+          },
+          "additionalProperties": false
+        },
+        "quantization": { "type": "string", "minLength": 1 },
+        "sizeBytes": { "type": "integer", "minimum": 1 },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "source": {
+          "type": "object",
+          "required": ["url", "publisher"],
+          "properties": {
+            "url": { "type": "string", "format": "uri" },
+            "publisher": { "type": "string", "minLength": 1 },
+            "channel": { "enum": ["verified", "experimental", "community"] }
+          },
+          "additionalProperties": false
+        },
+        "runtime": {
+          "type": "object",
+          "required": ["engine", "format"],
+          "properties": {
+            "engine": { "type": "string", "minLength": 1 },
+            "format": { "enum": ["gguf", "onnx", "tflite", "safetensors"] },
+            "quantization": { "type": "string" },
+            "abis": {
+              "type": "array",
+              "items": { "enum": ["arm64-v8a", "armeabi-v7a", "x86_64"] },
+              "uniqueItems": true
+            },
+            "minAppVersion": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "contextTokens": { "type": "integer", "minimum": 1 },
+        "parametersBillions": { "type": "number", "exclusiveMinimum": 0 },
+        "languages": {
+          "type": "array",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        },
+        "capabilities": {
+          "type": "array",
+          "items": { "type": "string" },
+          "uniqueItems": true,
+          "description": "Declared abilities such as chat, tools, vision, code."
+        },
+        "limitations": { "type": "string" },
+        "collections": {
+          "type": "array",
+          "items": { "enum": ["starter", "balanced", "power", "code", "vision", "multilingual"] },
+          "uniqueItems": true
+        },
+        "channel": { "enum": ["verified", "experimental", "community"] },
+        "signature": {
+          "type": "object",
+          "required": ["status"],
+          "properties": {
+            "status": { "enum": ["verified", "unsigned", "unknown"] },
+            "keyId": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "expectedPerformance": {
+          "type": "object",
+          "required": ["metric", "value", "deviceRef"],
+          "properties": {
+            "metric": { "enum": ["tokensPerSecond", "firstTokenMs"] },
+            "value": { "type": "number", "minimum": 0 },
+            "deviceRef": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Named reference device and runtime. No unmeasured marketing figures."
+            },
+            "measuredAt": { "type": "integer", "minimum": 0 }
+          },
+          "additionalProperties": false
+        },
+        "researchOnly": {
+          "type": "boolean",
+          "description": "True when the licence or runtime makes production use inappropriate."
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

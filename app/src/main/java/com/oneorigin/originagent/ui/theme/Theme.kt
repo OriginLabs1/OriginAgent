@@ -10,6 +10,8 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -107,6 +109,18 @@ val OriginTypography = Typography(
 /** Drives restrained micro-interactions; respects the shared Reduce motion preference. */
 val LocalAuroraMotion = compositionLocalOf { true }
 
+/**
+ * The Patina Verified seal, chosen from the current surface luminance rather than the system
+ * setting so it follows a forced light/dark theme too. Reserved for proof, never for buttons.
+ */
+@Composable
+fun verifiedSealColor(): Color =
+    if (MaterialTheme.colorScheme.background.luminance() < 0.5f) {
+        Duet.VerifiedDark
+    } else {
+        Duet.VerifiedLight
+    }
+
 @Composable
 fun OriginTheme(
     themeMode: ThemeMode,
@@ -121,8 +135,25 @@ fun OriginTheme(
         ThemeMode.DARK -> true
     }
     val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+            // Wallpaper tint may change surfaces, but the Lime accent and status semantics stay fixed.
+            val dynamic = if (darkTheme) {
+                dynamicDarkColorScheme(context)
+            } else {
+                dynamicLightColorScheme(context)
+            }
+            val fixed = if (darkTheme) OriginDarkColors else OriginLightColors
+            dynamic.copy(
+                primary = fixed.primary,
+                onPrimary = fixed.onPrimary,
+                primaryContainer = fixed.primaryContainer,
+                onPrimaryContainer = fixed.onPrimaryContainer,
+                error = fixed.error,
+                onError = fixed.onError,
+                errorContainer = fixed.errorContainer,
+                onErrorContainer = fixed.onErrorContainer
+            )
+        }
         darkTheme -> OriginDarkColors
         else -> OriginLightColors
     }
