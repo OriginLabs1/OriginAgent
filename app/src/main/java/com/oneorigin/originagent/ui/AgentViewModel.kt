@@ -18,7 +18,6 @@ import com.oneorigin.originagent.duet.DuetStore
 import com.oneorigin.originagent.duet.DuetTask
 import com.oneorigin.originagent.duet.DuetTaskStatus
 import com.oneorigin.originagent.duet.templateFor
-import com.oneorigin.originagent.harness.Planner
 import com.oneorigin.originagent.models.AdapterTemplates
 import com.oneorigin.originagent.models.DeviceMemory
 import com.oneorigin.originagent.models.ModelCatalog
@@ -50,7 +49,7 @@ data class AgentUiState(
     val messages: List<ChatMessage> = listOf(
         ChatMessage(
             id = "welcome",
-            text = "I'm Origin. Time, date, calculator, notes and local knowledge search work now, with no model and no network. For conversation, download a verified AI model here or import a compatible GGUF — every reply names the model that answered, and your chats stay on this device.",
+            text = "I'm Origin. Get a verified model or import a GGUF to begin. Models reason and respond; capabilities and tools are optional and used only when available and allowed. Every reply names the model that answered.",
             isUser = false
         )
     ),
@@ -104,7 +103,6 @@ class AgentViewModel(application: Application) : AndroidViewModel(application) {
     val ui: StateFlow<AgentUiState> = _ui.asStateFlow()
 
     private var consentDeferred: CompletableDeferred<Boolean>? = null
-    private val planner = Planner()
 
     private val downloadListener: (String, ModelDownloadManager.Status) -> Unit = { id, status ->
         viewModelScope.launch {
@@ -323,11 +321,9 @@ class AgentViewModel(application: Application) : AndroidViewModel(application) {
     fun send(text: String) {
         val trimmed = text.trim()
         if (trimmed.isEmpty() || _ui.value.busy) return
-        // Deterministic tools answer with zero setup. Open-ended conversation still requires
-        // a real model; a rule-based tool must never imitate one.
-        if (!app.models.hasChatModel() && !planner.isToolOnly(trimmed)) {
+        if (!app.models.hasChatModel()) {
             _ui.value = _ui.value.copy(
-                notice = "Time, date, calculator, notes and local search work now. For conversation, get a model or import a compatible GGUF."
+                notice = "No model is ready. Get a verified model or import a GGUF to start."
             )
             openModelPicker()
             return
@@ -342,11 +338,7 @@ class AgentViewModel(application: Application) : AndroidViewModel(application) {
             val result = withContext(Dispatchers.IO) {
                 app.harness.run(intent) { event -> onEvent(event) }
             }
-            val label = if (result.engineId == "local-tools") {
-                "Local tools · no model"
-            } else {
-                app.models.descriptor(result.engineId)?.displayName ?: result.engineId
-            }
+            val label = app.models.descriptor(result.engineId)?.displayName ?: result.engineId
             _ui.value = _ui.value.copy(
                 busy = false,
                 messages = _ui.value.messages + ChatMessage(

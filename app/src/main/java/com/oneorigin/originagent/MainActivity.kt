@@ -204,7 +204,7 @@ private fun OriginAgentApp(vm: AgentViewModel) {
                 Screen.Tools -> ExtraScreen("Capabilities", { screen = Screen.Main(DuetTab.CHAT) }) {
                     CapabilitiesScreen(
                         tools = vm.capabilities(),
-                        models = ui.models.filter { it.chatCapable },
+                        models = ui.models,
                         activeModelId = ui.selectedModelId,
                         availability = vm::isModelAvailable,
                         onSelectModel = { vm.selectModel(it) },

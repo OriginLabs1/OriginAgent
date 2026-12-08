@@ -45,13 +45,12 @@ class DownloadableModelTest {
     }
 
     @Test
-    fun everyLocalPickerEntryIsDownloadableOrAlwaysOnToolEngine() {
+    fun everyLocalPickerEntryIsDownloadable() {
         ModelCatalog.ALL.filter { !it.isRemote }.forEach { model ->
             assertTrue(
-                "${model.id}: local entries must be downloadable GGUF or the tool engine",
-                model.isDownloadable || model.id == ModelCatalog.LOCAL.id
+                "${model.id}: local entries must be downloadable GGUF",
+                model.isDownloadable
             )
-            if (model.isDownloadable) assertTrue(model.chatCapable)
         }
     }
 

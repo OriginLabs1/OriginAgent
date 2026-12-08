@@ -17,14 +17,8 @@ class ModelCatalogTest {
     }
 
     @Test
-    fun toolEngineIsOfflineButNeverChatCapable() {
-        val local = ModelCatalog.LOCAL
-        assertEquals(ModelKind.LOCAL_DETERMINISTIC, local.kind)
-        assertEquals(null, local.defaultEndpoint)
-        assertFalse(local.requiresApiKey)
-        assertTrue(local.capabilities.contains("offline"))
-        assertFalse("rule-based tools must never answer a chat", local.chatCapable)
-        assertFalse(ModelCatalog.CHAT_MODELS.contains(local))
+    fun noDeterministicToolEngineIsAdvertised() {
+        assertTrue(ModelCatalog.ALL.none { it.kind == ModelKind.LOCAL_DETERMINISTIC })
     }
 
     @Test
@@ -47,7 +41,6 @@ class ModelCatalogTest {
         assertEquals(5, ModelCatalog.LOCAL_MODELS.size)
         ModelCatalog.LOCAL_MODELS.forEach { model ->
             assertEquals(ModelKind.LOCAL_NATIVE, model.kind)
-            assertTrue(model.chatCapable)
             assertTrue(model.isDownloadable)
             assertNotNull(model.downloadSpec)
             assertTrue(model.downloadSpec!!.fileName.endsWith(".gguf"))
@@ -59,8 +52,8 @@ class ModelCatalogTest {
 
     @Test
     fun lookupByKnownAndUnknownId() {
-        assertNotNull(ModelCatalog.byId("local.deterministic"))
         assertNotNull(ModelCatalog.byId("remote.custom"))
+        assertNotNull(ModelCatalog.byId("local.bitnet.b1.58.2b4t"))
         assertEquals(null, ModelCatalog.byId("does.not.exist"))
     }
 }

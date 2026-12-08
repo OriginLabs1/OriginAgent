@@ -11,7 +11,7 @@ import kotlinx.coroutines.CoroutineScope
 /**
  * One registry, one honest rule: conversation is served only by a real AI model — a verified
  * local GGUF the user downloaded, a GGUF they imported, or an explicitly configured web
- * adapter. The deterministic tool engine is never allowed to answer a chat message.
+ * adapter.
  */
 class ModelRegistry(
     private val settings: SettingsStore,
@@ -19,7 +19,6 @@ class ModelRegistry(
     private val downloads: ModelDownloadManager,
     private val imported: ImportedModelStore
 ) {
-    private val local = LocalDeterministicEngine()
     private val webAccess: () -> Boolean = { settings.webAccessEnabled }
 
     private fun localEngines(): List<InferenceEngine> = ModelCatalog.LOCAL_MODELS.map { descriptor ->
@@ -66,49 +65,44 @@ class ModelRegistry(
 
     /** Rebuilt on access so newly added adapters and downloaded weights appear immediately. */
     val engines: List<InferenceEngine>
-        get() = listOf(local) + localEngines() + importedEngines() + builtInRemote() + addedRemote()
+        get() = localEngines() + importedEngines() + builtInRemote() + addedRemote()
 
     val descriptors: List<ModelDescriptor>
         get() = ModelCatalog.ALL + importedDescriptors() + addedDescriptors()
 
-    /** Only real AI engines may be selected for conversation. */
+    /** Real AI engines available for conversation. */
     val chatEngines: List<InferenceEngine>
-        get() = engines.filter { descriptor(it.id)?.chatCapable == true }
+        get() = engines
 
     fun byId(id: String): InferenceEngine? = engines.firstOrNull { it.id == id }
 
     fun descriptor(id: String): ModelDescriptor? = descriptors.firstOrNull { it.id == id }
 
-    fun isAvailable(id: String): Boolean = descriptor(id)?.chatCapable == true &&
-        byId(id)?.isAvailable() == true
+    fun isAvailable(id: String): Boolean = byId(id)?.isAvailable() == true
 
     /**
      * The real model that will answer chat, or null when the user must Get Model first.
-     * An explicit user choice wins; otherwise any available local GGUF may take over — a
-     * verified download or an imported model, but never the deterministic tool engine.
+     * An explicit user choice wins; otherwise any available local GGUF may take over.
      * Remote adapters are never a silent fallback — the user has to select one after
      * configuring it.
      */
     fun selectedChat(): InferenceEngine? {
         val preferred = byId(settings.preferredEngineId)
-        if (preferred != null && descriptor(preferred.id)?.chatCapable == true && preferred.isAvailable()) {
-            return preferred
-        }
+        if (preferred != null && preferred.isAvailable()) return preferred
         return chatEngines.firstOrNull { engine ->
             descriptor(engine.id)?.kind == ModelKind.LOCAL_NATIVE && engine.isAvailable()
         }
     }
 
-    /** For status display only; never used to generate a chat answer. */
-    fun selected(): InferenceEngine = selectedChat() ?: local
+    /** For status display only. */
+    fun selected(): InferenceEngine? = selectedChat()
 
-    fun selectedDescriptor(): ModelDescriptor =
-        descriptor(selected().id) ?: ModelCatalog.LOCAL
+    fun selectedDescriptor(): ModelDescriptor? = selected()?.id?.let { descriptor(it) }
 
     fun hasChatModel(): Boolean = selectedChat() != null
 
     fun select(id: String): Boolean {
-        val engine = byId(id)?.takeIf { descriptor(it.id)?.chatCapable == true } ?: return false
+        val engine = byId(id) ?: return false
         if (!engine.isAvailable()) return false
         settings.preferredEngineId = id
         return true
@@ -183,12 +177,12 @@ class ModelRegistry(
     }
 
     fun summary(): String = buildString {
-        append("Models (chat only uses a real downloaded, imported or configured AI model):\n")
+        append("Models (real downloaded, imported or configured AI models):\n")
         chatEngines.forEach { engine ->
             val descriptor = descriptor(engine.id)
             val status = if (engine.isAvailable()) "available" else "not downloaded / not configured"
             append("• ${engine.displayName} — ${descriptor?.provider ?: "unknown provider"} — $status\n")
         }
-        append("Active: ${selectedChat()?.displayName ?: "none — tap Get Model"}")
+        append("Active: ${selectedChat()?.displayName ?: "none — get a model"}")
     }
 }

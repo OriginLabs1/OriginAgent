@@ -46,21 +46,17 @@ offline, keeps your data on your device, and treats trust as an execution proper
 > Install an APK from a source you trust. Verify the SHA-256 in the release notes before installing.
 > Origin Agent requests no unnecessary permissions and contains no ads, analytics or proprietary SDKs.
 
-## What's inside (v0.0.4)
+## What's inside (v0.0.5)
 
-- **Five real, downloadable AI models** — SmolLM2 135M starter, BitNet b1.58 2B4T, LFM2.5 350M, SmolLM2 360M and Qwen2.5 0.5B. Tap **Get Model**: Origin downloads the GGUF, checks its pinned SHA-256, then runs it on-device through llama.cpp. No weights are bundled. See [`docs/MODEL_REGISTRY.md`](docs/MODEL_REGISTRY.md).
-- **Satin v1 UI** — a distinct native workspace: warm-paper/graphite surfaces, one Lime accent shared with Origin Browser, Patina for success/verified, status-only colours, a floating Chat / Tasks / Make / Channels dock and short OpenDuet-style reply paragraphs. See [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) and the tokens in [`origin-design/`](origin-design/README.md).
-- **Origin** — conversational home with a truthful local brief and a model chip showing the model actually answering.
-- **Local workspace** — task states, channels and editable Make drafts stored on this device. Draft templates are labelled local drafts, never attributed to an AI model. Voice dictation is opt-in and uses the platform recogniser.
-- **Model Chamber** — a small verified starter model, fit labels based on device memory, trusted GGUF browsing, local `.gguf` import, and provider/status details. Keep several models on the device and switch without losing the conversation. See [`docs/MODEL_CHAMBER.md`](docs/MODEL_CHAMBER.md).
-- **Add adapter** — built-in web adapter templates (OpenAI, OpenRouter, Groq, Together, DeepSeek, Ollama, LM Studio) and any custom OpenAI-compatible `/v1` endpoint.
-- **Web access** — opt-in. Built-in templates are only candidates until you save/configure one, then explicitly select it; app launch makes no remote request. Local models stay offline.
-- **Capabilities** — tool catalog, consent controls and an honest model registry.
+- **Real, model-centric AI** — natural-language intelligence comes from real models. Download a verified GGUF, import a compatible GGUF, or configure a web adapter. No deterministic/rule-based engine imitates chat.
+- **Model Chamber** — verified starter models, fit labels based on device memory, trusted GGUF browsing, local `.gguf` import, and provider/status details. Keep several models on the device and switch without losing the conversation. See [`docs/MODEL_CHAMBER.md`](docs/MODEL_CHAMBER.md).
+- **Agentic capability surfaces (optional)** — models may invoke tools/APIs/workflows when available and allowed. Capability use is bounded by permissions, consent, resource limits and security boundaries.
+- **Satin v1 UI** — warm-paper/graphite surfaces, one Lime accent shared with Origin Browser, Patina for success/verified, status-only colours, a floating Chat / Tasks / Make / Channels dock and restrained motion. See [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md).
 - **Memory** — searchable local notes and facts, one-tap JSON export (credentials masked), clear-with-confirmation.
 - **Trust** — execution timeline, authorization ledger and offline SHA-256 provenance-chain verification that fails if any field is edited. Remote credentials are encrypted with an Android Keystore key.
 - **Settings** — theme, dynamic color, reduced motion, web access and about/legal information.
 
-The v0.0.1 harness, tools, memory and provenance remain intact; v0.0.2 model freedom is preserved; v0.0.3 added a real local AI runtime with verified downloads; v0.0.4 makes downloads resumable, adds a 135M starter model and GGUF import with memory-aware guidance, removes the raw “unexpected end of stream” failure, makes web adapters genuinely opt-in and replaces the native UI with Satin. Local JSONL storage is deliberate; see [`docs/LOCAL_FIRST_DATA_DECISIONS.md`](docs/LOCAL_FIRST_DATA_DECISIONS.md) for why PostgreSQL and a full OpenBot server are not part of this release.
+Local JSONL storage is deliberate; see [`docs/LOCAL_FIRST_DATA_DECISIONS.md`](docs/LOCAL_FIRST_DATA_DECISIONS.md) for why PostgreSQL and a full OpenBot server are not part of this release.
 
 ## Architecture at a glance
 

@@ -60,7 +60,7 @@ implemented ten-stage pipeline.
 
 ### Phase 1 — Lightweight harness (current)
 Deliverables: domain model, planner, policy, tool registry, verifier, memory store,
-provenance ledger, deterministic local engine, unit tests.
+provenance ledger, model registry/adapters, unit tests.
 Exit: `bash ./gradlew test` green; pipeline works with no model and no network.
 
 ### Phase 2 — Native foundation

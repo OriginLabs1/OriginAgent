@@ -79,7 +79,7 @@ fun ModelLibraryDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    "Start with a small verified model, keep several on this device, and switch whenever you like. Chat only runs on a real GGUF or a web adapter you explicitly configured.",
+                    "Origin Agent is model-centric. Choose a real GGUF or web adapter; models reason and respond, and may use capabilities when available.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

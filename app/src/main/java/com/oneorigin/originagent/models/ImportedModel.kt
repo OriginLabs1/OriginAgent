@@ -138,8 +138,7 @@ object ImportedModels {
         limitations = "User-supplied weights: licence, quality and behaviour are the model " +
             "author's responsibility. Context ${if (model.contextSize > 0) model.contextSize else CONTEXT_SIZE} tokens.",
         docsUrl = null,
-        downloadSpec = specFor(model),
-        chatCapable = true
+        downloadSpec = specFor(model)
     )
 
     internal fun hex(bytes: ByteArray): String {

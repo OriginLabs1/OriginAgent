@@ -198,13 +198,12 @@ class ModelGatingTest {
     }
 
     @Test
-    fun chatEngineListStillExposesAllRealEnginesButNotTheToolEngine() {
+    fun chatEngineListExposesAllRealEngines() {
         val fixture = Fixture()
         try {
             val ids = fixture.registry.chatEngines.map { it.id }
             assertTrue(ids.containsAll(ModelCatalog.LOCAL_MODELS.map { it.id }))
             assertTrue(ids.containsAll(ModelCatalog.REMOTE_MODELS.map { it.id }))
-            assertFalse(ids.contains(ModelCatalog.LOCAL.id))
         } finally {
             fixture.cleanup()
         }

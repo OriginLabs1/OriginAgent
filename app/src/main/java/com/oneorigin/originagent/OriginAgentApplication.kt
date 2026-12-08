@@ -10,13 +10,6 @@ import com.oneorigin.originagent.memory.MemoryStore
 import com.oneorigin.originagent.memory.ProvenanceLedger
 import com.oneorigin.originagent.models.ImportedModelStore
 import com.oneorigin.originagent.models.ModelRegistry
-import com.oneorigin.originagent.tools.CalculatorTool
-import com.oneorigin.originagent.tools.DateTimeTool
-import com.oneorigin.originagent.tools.KnowledgeTool
-import com.oneorigin.originagent.tools.ModelStatusTool
-import com.oneorigin.originagent.tools.NotesAddTool
-import com.oneorigin.originagent.tools.NotesSearchTool
-import com.oneorigin.originagent.tools.SystemStatusTool
 import com.oneorigin.originagent.tools.ToolRegistry
 import com.oneorigin.originagent.util.ModelDownloadManager
 import com.oneorigin.originagent.util.NativeBridge
@@ -38,22 +31,7 @@ class OriginAgentApplication : Application() {
     }
     val nativeBridge: NativeBridge get() = NativeBridge
 
-    val tools: ToolRegistry by lazy {
-        ToolRegistry(
-            listOf(
-                CalculatorTool(),
-                DateTimeTool(),
-                KnowledgeTool(knowledge),
-                NotesAddTool(memory),
-                NotesSearchTool(memory),
-                SystemStatusTool(
-                    statusProvider = { "Chat model: ${models.selectedChat()?.displayName ?: "none — tap Get Model"}" },
-                    nativeAvailable = { NativeBridge.isAvailable() }
-                ),
-                ModelStatusTool { models.summary() }
-            )
-        )
-    }
+    val tools: ToolRegistry by lazy { ToolRegistry(emptyList()) }
 
     val harness: UniversalIntelligenceHarness by lazy {
         UniversalIntelligenceHarness(

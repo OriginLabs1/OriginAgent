@@ -26,18 +26,13 @@ data class ModelDescriptor(
     val docsUrl: String? = null,
     val researchOnly: Boolean = false,
     /** Present only when Origin can fetch, verify and run the weights by itself. */
-    val downloadSpec: DownloadableModelSpec? = null,
-    /**
-     * False for the deterministic tool engine. Chat is only ever conducted with a real AI
-     * model the user downloaded with "Get Model" or explicitly configured as a web adapter.
-     */
-    val chatCapable: Boolean = true
+    val downloadSpec: DownloadableModelSpec? = null
 ) {
     val isRemote: Boolean get() = kind == ModelKind.REMOTE_OPENAI_COMPATIBLE
     val isDownloadable: Boolean get() = downloadSpec != null
 
     val kindLabel: String get() = when (kind) {
-        ModelKind.LOCAL_DETERMINISTIC -> "Tool engine"
+        ModelKind.LOCAL_DETERMINISTIC -> "Local"
         ModelKind.LOCAL_NATIVE -> "Local GGUF"
         ModelKind.REMOTE_OPENAI_COMPATIBLE -> "Remote endpoint"
     }
@@ -45,24 +40,6 @@ data class ModelDescriptor(
 
 /** Selectable models. Every local entry is a real GGUF that Origin downloads and runs. */
 object ModelCatalog {
-
-    /**
-     * The deterministic engine still powers tools and status, but it is deliberately not
-     * chat-capable: conversation is only with a real downloaded or configured AI model.
-     */
-    val LOCAL = ModelDescriptor(
-        id = "local.deterministic",
-        displayName = "Origin Tool Engine",
-        modelName = "origin-local-deterministic",
-        provider = "OneOrigin",
-        providerId = "oneorigin",
-        kind = ModelKind.LOCAL_DETERMINISTIC,
-        description = "Deterministic offline tools and status; it does not hold conversations.",
-        capabilities = setOf("offline", "tools", "knowledge", "trust"),
-        limitations = "Rule-based tool engine, not a language model. Get a model to chat.",
-        chatCapable = false,
-        docsUrl = "https://github.com/OriginLabs1/OriginAgent/blob/main/docs/MODEL_REGISTRY.md"
-    )
 
     private fun localModel(spec: DownloadableModelSpec) = ModelDescriptor(
         id = spec.modelId,
@@ -165,10 +142,10 @@ object ModelCatalog {
 
     val REMOTE_MODELS: List<ModelDescriptor> = listOf(OPENAI, OLLAMA, LM_STUDIO, OPENROUTER, CUSTOM)
 
-    val ALL: List<ModelDescriptor> = listOf(LOCAL) + LOCAL_MODELS + REMOTE_MODELS
+    val ALL: List<ModelDescriptor> = LOCAL_MODELS + REMOTE_MODELS
 
-    /** Models that can actually hold a conversation. The tool engine is excluded. */
-    val CHAT_MODELS: List<ModelDescriptor> = ALL.filter { it.chatCapable }
+    /** Models that can hold a conversation. */
+    val CHAT_MODELS: List<ModelDescriptor> = ALL
 
     fun byId(id: String): ModelDescriptor? = ALL.firstOrNull { it.id == id }
 }

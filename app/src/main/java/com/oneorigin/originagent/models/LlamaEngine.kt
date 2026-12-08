@@ -5,7 +5,7 @@ import java.io.File
 /**
  * A real local language model: GGUF weights downloaded and SHA-256 verified by Origin,
  * executed through the bundled llama.cpp runtime. It never imitates an answer and never
- * silently falls back to the deterministic tool engine.
+ * reports typed errors when unavailable.
  */
 class LlamaEngine(
     private val spec: DownloadableModelSpec,

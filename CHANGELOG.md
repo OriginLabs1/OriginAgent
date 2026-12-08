@@ -4,10 +4,16 @@ All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Project versioning follows the
 constitution's foundational version `0.0.1` until the first usable native release.
 
-## [Unreleased]
+## [0.0.5] — 2026-12-08
 
 ### Changed
-- **Architecture direction clarified.** Origin Agent is model-centric, probabilistic and adaptive. Models interpret, reason, plan and respond; tool/API/workflow execution is optional and capability-oriented. Native deterministic tooling is not an architectural requirement.
+- Removed the deterministic local tool engine and rule-based chat fallback. Origin Agent is model-centric: real models interpret, reason, plan and respond; tools/APIs/workflows are optional capability surfaces.
+- Removed built-in deterministic tool implementations and tool-only chat path; planner is now model-led.
+
+### Added
+- **Architecture direction clarified.** Origin Agent is model-centric, probabilistic and adaptive. Native deterministic tooling is not an architectural requirement.
+
+## [Unreleased]
 
 ### Added
 - **ADR-0001: Rust kernel and a CBOR/COSE truth layer.** The shared trust-critical kernel
