@@ -24,8 +24,8 @@ offline, keeps your data on your device, and treats trust as an execution proper
 
 ## Why Origin Agent?
 
-- **Useful immediately.** Deterministic tools (calculator, date/time, notes, knowledge search) work with zero setup and zero network — honestly labelled "Local tools · no model".
-- **Real AI chat.** Every conversation ends with a model you download here, a compatible GGUF you import, or a web adapter you configure. Tools may gather verified context first, but a rule-based engine never imitates a chat answer.
+- **Model-centric intelligence.** Natural-language understanding, reasoning, planning and response come from real models — local GGUFs you download or import, or web adapters you configure. Origin Agent is probabilistic and adaptive by design, not a deterministic rule engine.
+- **Agentic execution.** Models can invoke tools, use APIs, interact with applications and perform workflows when capabilities are available. External tools and APIs are supported, but native deterministic tooling is not a requirement.
 - **Sovereign by default.** Local append-only memory, user-controlled export, no account, no telemetry, no mandatory cloud. Remote API keys are encrypted at rest.
 - **Trustworthy execution.** Every consequential action follows `Observe → Understand → Intent → Plan → Authorize → Execute → Verify → Persist → Provenance → Result`.
 - **Model agnostic.** Five downloadable on-device models (SmolLM2 135M starter, BitNet b1.58 2B4T, LFM2.5 350M, SmolLM2 360M, Qwen2.5 0.5B) plus compatible GGUF imports run through a bundled llama.cpp runtime; web adapters use real OpenAI-compatible endpoints.
@@ -83,6 +83,10 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the full map,
 
 - [**Origin Agent Blueprint v1.0.0**](docs/blueprints/ORIGIN_AGENT_BLUEPRINT_v1.0.0.md) — the sovereign local-first AI harness.
 - [**OriginStudio Blueprint v1.0.0**](docs/blueprints/ORIGIN_STUDIO_BLUEPRINT_v1.0.0.md) — the local-first AI development studio built on the same kernel.
+
+### Architecture decisions
+
+- [**ADR-0001: Rust kernel and a CBOR/COSE truth layer**](docs/decisions/0001-rust-kernel-cbor.md) — deterministic CBOR, CDDL and COSE as the machine truth layer, with Rust owning the shared kernel.
 
 ## Build from source
 

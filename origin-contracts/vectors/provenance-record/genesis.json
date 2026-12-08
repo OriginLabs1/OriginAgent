@@ -1,0 +1,16 @@
+{
+  "schema": "origin.provenance/v2",
+  "id": "prov_vector_01",
+  "sequence": 0,
+  "at": 1765000000000,
+  "action": "intent.received",
+  "actor": "origin.harness",
+  "subjectId": "intent_vector_01",
+  "details": "What time is it?",
+  "previousHash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "hash": "2b990aa5e5e3bdace2e5b4945a8d61d441d57cbf21e5d62701b5240fd7004a46",
+  "hashAlg": "sha256",
+  "canonicalization": "origin.canonical/v2",
+  "payload": "20:origin.provenance/v214:prov_vector_0115:intent.received14:origin.harness16:intent_vector_0116:What time is it?13:176500000000064:0000000000000000000000000000000000000000000000000000000000000000",
+  "signatureScope": "none"
+}

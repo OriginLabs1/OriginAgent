@@ -1,0 +1,28 @@
+; Origin Provenance Record, schema origin.provenance/v2.
+;
+; Version 2 hashes a canonical, length-prefixed payload reconstructed from the stored
+; fields with SHA-256. A cached "payload" is never trusted. Legacy v1 FNV-1a records
+; remain readable but are outside this CDDL definition.
+;
+; ADR-0001 defines the planned v3 deterministic-CBOR hash. It is not this schema.
+
+provenance-record = {
+  "schema": "origin.provenance/v2",
+  "id": origin-nonempty,
+  "sequence": uint,
+  "at": origin-timestamp-ms,
+  "action": origin-nonempty,
+  "actor": origin-nonempty,
+  "subjectId": tstr,
+  "details": tstr,
+  "previousHash": origin-previous-hash,
+  "hash": origin-hash,
+  "hashAlg": "sha256",
+  "canonicalization": "origin.canonical/v2",
+  ? "payload": tstr,
+  ? "signature": tstr,
+  ? "signatureScope": "device" / "none",
+  ? "signatureKeyId": tstr,
+}
+
+provenance-record-envelope = #6.60003(provenance-record)

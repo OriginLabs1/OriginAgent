@@ -1,0 +1,25 @@
+{
+  "schema": "origin.harness.event/v1",
+  "runId": "run_vector_01",
+  "sequence": 3,
+  "at": 1765000000003,
+  "stage": "plan",
+  "state": "completed",
+  "actor": "origin.harness",
+  "payload": {
+    "planId": "plan_vector_01",
+    "summary": "datetime",
+    "steps": [
+      {
+        "stepId": "step_vector_01",
+        "description": "Read the device clock",
+        "toolId": "datetime",
+        "risk": "low",
+        "scopes": ["device.time.read"],
+        "effects": ["reads-device"],
+        "requiresAuthorization": false,
+        "input": {"zone": "local"}
+      }
+    ]
+  }
+}

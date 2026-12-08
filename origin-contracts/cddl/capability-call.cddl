@@ -1,0 +1,60 @@
+; Origin Capability Call, schema origin.capability.call/v1.
+;
+; A call carries the authorization that allowed it. A result carries the
+; verification that followed it. Both are deterministic CBOR in transport.
+
+capability-call = capability-call-request / capability-call-result
+
+capability-call-envelope = #6.60002(capability-call)
+
+capability-call-request = {
+  "schema": "origin.capability.call/v1",
+  "kind": "call",
+  "callId": origin-nonempty,
+  ? "runId": origin-nonempty,
+  ? "stepId": origin-nonempty,
+  "adapterId": origin-nonempty,
+  "capability": origin-nonempty,
+  "arguments": origin-object,
+  "actor": call-actor,
+  "authorization": capability-authorization,
+  ? "deadlineMs": uint .ge 1,
+  ? "dryRun": bool,
+}
+
+capability-call-result = {
+  "schema": "origin.capability.call/v1",
+  "kind": "result",
+  "callId": origin-nonempty,
+  "status": call-status,
+  ? "output": origin-object,
+  ? "error": capability-error,
+  "startedAt": origin-timestamp-ms,
+  "finishedAt": origin-timestamp-ms,
+  ? "verification": capability-verification,
+  ? "provenanceRecordId": tstr,
+}
+
+call-actor = "user" / "agent" / "subagent" / "system"
+
+call-status = "ok" / "failed" / "blocked" / "timeout" / "cancelled"
+
+capability-authorization = {
+  "decision": origin-authorization-decision,
+  "decidedBy": origin-decided-by,
+  ? "consentId": tstr,
+  ? "scopes": [* origin-nonempty],
+}
+
+capability-error = {
+  "code": origin-nonempty,
+  "message": origin-nonempty,
+  ? "retryable": bool,
+  ? "detail": tstr,
+}
+
+capability-verification = {
+  "passed": bool,
+  "checks": [* tstr],
+  ? "recordId": tstr,
+}

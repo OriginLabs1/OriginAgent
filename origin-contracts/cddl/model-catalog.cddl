@@ -1,0 +1,80 @@
+; Origin Model Catalog, schema origin.model-catalog/v1.
+;
+; A factual record of what Origin can fetch, verify and run. Performance claims
+; require a named reference device and measurement. No unbounded marketing fields.
+
+model-catalog = {
+  "schema": "origin.model-catalog/v1",
+  "updatedAt": origin-timestamp-ms,
+  ? "channel": origin-channel,
+  ? "source": origin-uri,
+  ? "signature": tstr,
+  "models": [1* model-entry],
+}
+
+model-catalog-envelope = #6.60005(model-catalog)
+
+model-entry = {
+  "id": origin-nonempty,
+  "displayName": origin-nonempty,
+  "family": origin-nonempty,
+  "publisher": origin-nonempty,
+  ? "description": tstr,
+  "license": model-license,
+  "quantization": origin-nonempty,
+  "sizeBytes": uint .ge 1,
+  "sha256": origin-hash,
+  "source": model-source,
+  "runtime": model-runtime,
+  "contextTokens": uint .ge 1,
+  ? "parametersBillions": origin-number .gt 0,
+  ? "languages": [* tstr],
+  ? "capabilities": [* tstr],
+  ? "limitations": tstr,
+  ? "collections": [* model-collection],
+  "channel": origin-channel,
+  ? "signature": model-signature,
+  ? "expectedPerformance": expected-performance,
+  ? "researchOnly": bool,
+}
+
+model-license = {
+  "name": origin-nonempty,
+  ? "url": origin-uri,
+  ? "commercialUse": bool,
+}
+
+model-source = {
+  "url": origin-uri,
+  "publisher": origin-nonempty,
+  ? "channel": origin-channel,
+}
+
+model-runtime = {
+  "engine": origin-nonempty,
+  "format": "gguf" / "onnx" / "tflite" / "safetensors",
+  ? "quantization": tstr,
+  ? "abis": [* model-abi],
+  ? "minAppVersion": tstr,
+}
+
+model-abi = "arm64-v8a" / "armeabi-v7a" / "x86_64"
+
+model-collection = "starter"
+                 / "balanced"
+                 / "power"
+                 / "code"
+                 / "vision"
+                 / "multilingual"
+
+model-signature = {
+  "status": "verified" / "unsigned" / "unknown",
+  ? "keyId": tstr,
+}
+
+expected-performance = {
+  "metric": "tokensPerSecond" / "firstTokenMs",
+  "value": origin-number .ge 0,
+  "deviceRef": origin-nonempty,
+  ? "measuredAt": origin-timestamp-ms,
+}

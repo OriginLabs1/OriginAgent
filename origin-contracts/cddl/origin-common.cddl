@@ -1,0 +1,32 @@
+; Origin common contract types.
+;
+; Normative wire encoding: deterministic CBOR, RFC 8949 section 4.2.1.
+; Schema language: CDDL, RFC 8610.
+; JSON Schema in ../schemas/ describes the same documents for JSON consumers.
+;
+; Rules:
+;   - no floating-point values where an integer is sufficient;
+;   - no indefinite-length items;
+;   - map keys are text and sorted by their deterministic CBOR encoding;
+;   - every document carries a schema identifier.
+
+origin-hash = tstr .regexp "^[0-9a-f]{64}$"
+origin-previous-hash = tstr .regexp "^([0-9a-f]{16}|[0-9a-f]{64})$"
+origin-zero-hash = "0000000000000000000000000000000000000000000000000000000000000000"
+
+origin-timestamp-ms = uint
+origin-semver = tstr .regexp "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"
+origin-nonempty = tstr .size (1..1000000)
+origin-uri = tstr .regexp "^[A-Za-z][A-Za-z0-9+.-]*:"
+origin-number = int / float
+
+origin-object = { * tstr => any }
+origin-string-array = [* tstr]
+origin-nonempty-string-array = [* origin-nonempty]
+
+origin-channel = "verified" / "experimental" / "community"
+origin-risk = "low" / "medium" / "high"
+origin-isolation-tier = "in-process" / "policy-process" / "isolated-process" / "remote"
+origin-actor-source = "user" / "voice" / "tool" / "system"
+origin-authorization-decision = "granted" / "denied" / "not_required" / "pending"
+origin-decided-by = "policy" / "user" / "system"

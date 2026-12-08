@@ -1,0 +1,15 @@
+{
+  "schema": "origin.harness.event/v1",
+  "runId": "run_vector_01",
+  "sequence": 0,
+  "at": 1765000000000,
+  "stage": "observe",
+  "state": "completed",
+  "actor": "origin.harness",
+  "payload": {
+    "source": "user",
+    "channels": ["intent-text", "device-time"],
+    "redactions": [],
+    "locale": "en"
+  }
+}

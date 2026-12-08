@@ -1,0 +1,15 @@
+{
+  "schema": "origin.provenance/v2",
+  "id": "prov_vector_02",
+  "sequence": 1,
+  "at": 1765000000001,
+  "action": "result.completed",
+  "actor": "origin.harness",
+  "subjectId": "intent_vector_01",
+  "details": "verified",
+  "previousHash": "2b990aa5e5e3bdace2e5b4945a8d61d441d57cbf21e5d62701b5240fd7004a46",
+  "hash": "e85e69643b066758f29db259e339e4895e1b885bd3a98991dd1d882187ba9379",
+  "hashAlg": "sha256",
+  "canonicalization": "origin.canonical/v2",
+  "signatureScope": "none"
+}

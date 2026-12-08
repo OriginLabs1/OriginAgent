@@ -1,0 +1,15 @@
+{
+  "schema": "origin.harness.event/v1",
+  "runId": "run_vector_01",
+  "sequence": 9,
+  "at": 1765000000009,
+  "stage": "result",
+  "state": "completed",
+  "actor": "origin.harness",
+  "payload": {
+    "answer": "It is 14:32 local time.",
+    "verified": true,
+    "engineId": "local-tools",
+    "warnings": []
+  }
+}

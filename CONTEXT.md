@@ -34,8 +34,8 @@ foundation. The project is a **OneOrigin initiative**, hosted as
 1. **Mobile-first native app.** The first lovable release is an Android app, not a web wrapper, not a PWA.
 2. **Satin v1 design system over Material You.** Warm-paper/graphite surfaces, one Lime action accent (from Origin Browser), Patina reserved for success/verified, copper for warning, moss for secondary/data-viz, status-only colours and truthful chips define the native identity. Dynamic colour is optional and off by default. Aurora remains the website identity and `site/` is unchanged. Tokens: `origin-design/tokens/satin.tokens.json`.
 3. **Model agnosticism.** No model or provider is a hard dependency. Engines are adapters behind one interface; users can keep and switch between downloaded and imported GGUFs.
-4. **Offline usefulness.** Tools, memory and the trust ledger work with no model and no network. Deterministic tool-only intents answer with zero setup and are labelled "Local tools · no model". Chat requires a real AI model: a verified local GGUF downloaded in-app, a compatible GGUF imported from the device or an explicitly configured web adapter. A deterministic engine is present for tools only.
-5. **Trustworthy execution.** `Observe → Understand → Intent → Plan → Authorize → Execute → Verify → Persist → Provenance → Result` is the only allowed consequential-action path. The event envelope is defined in `origin-contracts/schemas/harness-stage-event.schema.json`.
+4. **Model-centric usefulness.** Natural-language intelligence, reasoning, planning and response come from real models. The system is probabilistic and adaptive: it can use local GGUFs, imported GGUFs or configured web adapters, and may invoke tools/APIs/workflows when available. Deterministic native tooling is not required; external tools are optional capability surfaces.
+5. **Trustworthy, verifiable execution.** `Observe → Understand → Intent → Plan → Authorize → Execute → Verify → Persist → Provenance → Result` is the allowed consequential-action path. Verification evaluates outcomes, evidence, permissions and execution status and does not require every operation to be deterministic. The event envelope is defined in `origin-contracts/schemas/harness-stage-event.schema.json`.
 6. **Sovereignty.** Local-by-default storage, user-controlled memory, portable JSON export, no mandatory account/cloud/subscription.
 7. **Small foundation.** C/C++ for sovereignty-critical native primitives; Kotlin for the native Android UI and orchestration; optional Rust/Zig integrations only with demonstrable benefit.
 8. **Evidence over claims.** Models, runtimes and architectures enter the registry with benchmarks; none earns permanent preference.
@@ -43,6 +43,7 @@ foundation. The project is a **OneOrigin initiative**, hosted as
 10. **Web access is opt-in.** Built-in web templates are candidates only until explicitly saved/configured and selected; no network request happens on launch or from defaults. Suggested model weights are downloaded, resumed, verified and activated in-app; a user-owned GGUF may instead be imported and validated locally.
 11. **bitnet.cpp is a research target, not the Android default.** It has no official AAR/JNI and uses I2_S/TL1/TL2 formats, not llama.cpp's TQ1_0. The shipped BitNet weights run through the bundled llama.cpp AAR; `BitnetCppEngine` stays research-only until correctness and on-device evidence exist.
 12. **Local data beats a server in v0.0.4.** JSONL and SharedPreferences on the device are sufficient; PostgreSQL and a full OpenBot server are not justified yet. See `docs/LOCAL_FIRST_DATA_DECISIONS.md`.
+13. **Rust kernel and a CBOR/COSE truth layer.** The shared trust-critical kernel moves to Rust behind UniFFI; deterministic CBOR, CDDL, COSE and BLAKE3/Bao form the machine truth layer; CBOR-LD is an interop projection only. Native Compose bodies remain. See `docs/decisions/0001-rust-kernel-cbor.md`.
 
 ## 3. Architectural map
 
@@ -51,7 +52,7 @@ User intent (touch / voice / tool / system)
         │
         ▼
 Universal Intelligence Harness (OUIH)
-  ├─ Planner .......... deterministic rules, optional model assistance
+  ├─ Planner .......... model-centric planning, optional tool/capability assistance
   ├─ Authorization .... policy + explicit consent for consequential steps
   ├─ Tool registry .... calculator, date/time, notes, knowledge, model status
   ├─ Verifier ......... checks outcomes; distinguishes attempt from verified success
@@ -89,6 +90,8 @@ GitHub Releases APK · source build · F-Droid metadata
 
 Blueprints are evidence-gated and versioned; they contain no calendar commitments.
 `origin-contracts/` and `origin-design/` are their machine-readable companions.
+Architecture decisions live in `docs/decisions/`; ADR-0001 fixes the Rust kernel and the
+CBOR/COSE truth layer.
 
 ## 4. Strategic model shortlist (candidates, not a ranking)
 

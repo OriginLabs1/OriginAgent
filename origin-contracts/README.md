@@ -1,6 +1,6 @@
 # Origin Contracts
 
-> **Status:** Draft 0.1.0 — the shared contract surface for Origin Agent and OriginStudio.
+> **Status:** Draft 0.2.0 — the shared contract surface for Origin Agent and OriginStudio.
 > **Staging home:** this directory. It is designed to move to `OriginLabs1/origin-contracts` unchanged.
 > **Rule:** contracts are versioned, language-agnostic and owned by neither product.
 
@@ -112,6 +112,9 @@ portable proof; the UI must say which one it is showing.
 - Removing or renaming a field, or changing meaning, requires a new major version.
 - Readers must reject unknown major versions explicitly; they must not guess.
 - Schemas use JSON Schema 2020-12.
+- The normative machine wire format is deterministic CBOR described by CDDL in `cddl/`.
+  JSON Schema describes the same documents for JSON consumers.
+- Every contract change ships with a golden vector in `vectors/`.
 - Examples are normative enough to test against; keep them valid.
 
 | Contract | Schema id |
@@ -124,22 +127,53 @@ portable proof; the UI must say which one it is showing.
 
 ---
 
-## 6. Validation
+## 6. CDDL and golden vectors
+
+The normative machine format is **deterministic CBOR** ([RFC 8949](https://www.rfc-editor.org/rfc/rfc8949)),
+defined by the CDDL files in [`cddl/`](cddl/README.md). JSON Schema remains the contract for
+JSON consumers; both describe the same documents.
+
+```text
+schemas/*.schema.json   JSON surface
+cddl/*.cddl             normative wire contract
+vectors/                cross-language byte oracle
+```
+
+Golden vectors in [`vectors/`](vectors/README.md) pair source JSON with canonical CBOR hex and
+their SHA-256. A Rust, Kotlin or TypeScript encoder that disagrees with a vector is wrong.
+
+- Tags `60001`–`60005` are optional transport envelopes; storage may use the bare map.
+- Signatures use COSE over deterministic CBOR, never over JSON text.
+- Provenance v3 (deterministic-CBOR hashing) is specified in
+  [ADR-0001](../docs/decisions/0001-rust-kernel-cbor.md) and lands with the Rust writer.
+- CBOR-LD is an interop projection, not a core wire format; it is not defined here.
+
+A contract change is complete only when CDDL, JSON Schema, vectors and consuming code move
+together.
+
+---
+
+## 7. Validation
 
 ```bash
 # JSON syntax
 python3 -m json.tool schemas/harness-stage-event.schema.json > /dev/null
 
+# Golden vectors: deterministic encoding, hashes, provenance chain
+python3 scripts/validate_vectors.py --check
+
 # Optional, when a JSON Schema validator is available
 check-jsonschema --schemafile schemas/adapter-manifest.schema.json examples/adapter-manifest.json
 ```
 
-A contract change is complete only when the schema, the example and the consuming code move
-together. Do not add a field to production code without adding it here first.
+The vector check requires no third-party Python packages. If `jsonschema` is installed, it
+also validates every vector source against its schema.
+
+Do not add a field to production code without adding it here first.
 
 ---
 
-## 7. Relationship to UTCP and MCP
+## 8. Relationship to UTCP and MCP
 
 - **UTCP 1.1** is the native manifest language for local and device capabilities. It requires no
   server process, which fits a phone and a PRoot userland.

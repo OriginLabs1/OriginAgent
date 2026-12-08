@@ -1,0 +1,185 @@
+; Origin Harness Stage Event, schema origin.harness.event/v1.
+;
+; Every consequential run records all ten stages, even when a stage is trivial.
+; The ten-stage order is semantic; the wire format is append-only.
+
+harness-stage-event = observe-event
+                    / understand-event
+                    / intent-event
+                    / plan-event
+                    / authorize-event
+                    / execute-event
+                    / verify-event
+                    / persist-event
+                    / provenance-event
+                    / result-event
+
+harness-stage-event-envelope = #6.60001(harness-stage-event)
+
+event-common = (
+  "schema": "origin.harness.event/v1",
+  "runId": origin-nonempty,
+  "sequence": uint,
+  "at": origin-timestamp-ms,
+  "state": event-state,
+  ? "actor": origin-nonempty,
+  ? "prevHash": origin-hash,
+  ? "hash": origin-hash,
+)
+
+observe-event = {
+  event-common,
+  "stage": "observe",
+  "payload": observation,
+}
+
+understand-event = {
+  event-common,
+  "stage": "understand",
+  "payload": understanding,
+}
+
+intent-event = {
+  event-common,
+  "stage": "intent",
+  "payload": intent-payload,
+}
+
+plan-event = {
+  event-common,
+  "stage": "plan",
+  "payload": plan-payload,
+}
+
+authorize-event = {
+  event-common,
+  "stage": "authorize",
+  "payload": authorization-payload,
+}
+
+execute-event = {
+  event-common,
+  "stage": "execute",
+  "payload": execution-payload,
+}
+
+verify-event = {
+  event-common,
+  "stage": "verify",
+  "payload": verification-payload,
+}
+
+persist-event = {
+  event-common,
+  "stage": "persist",
+  "payload": persistence-payload,
+}
+
+provenance-event = {
+  event-common,
+  "stage": "provenance",
+  "payload": provenance-payload,
+}
+
+result-event = {
+  event-common,
+  "stage": "result",
+  "payload": result-payload,
+}
+
+event-state = "started"
+            / "completed"
+            / "failed"
+            / "blocked"
+            / "skipped"
+            / "clarify"
+            / "refused"
+
+observation = {
+  "source": origin-actor-source,
+  "channels": origin-nonempty-string-array,
+  "redactions": origin-nonempty-string-array,
+  ? "locale": tstr,
+}
+
+understanding = {
+  "goal": origin-nonempty,
+  "normalized": origin-nonempty,
+  "confidence": 0..1,
+  "method": origin-nonempty,
+  ? "entities": origin-object,
+  ? "clarification": tstr,
+}
+
+intent-payload = {
+  "intentId": origin-nonempty,
+  "text": tstr,
+  "source": origin-actor-source,
+  ? "locale": tstr,
+  ? "constraints": [* tstr],
+}
+
+plan-payload = {
+  "planId": origin-nonempty,
+  "summary": origin-nonempty,
+  "steps": [1* plan-step],
+}
+
+plan-step = {
+  "stepId": origin-nonempty,
+  "description": origin-nonempty,
+  "toolId": origin-nonempty,
+  "risk": origin-risk,
+  ? "scopes": [* tstr],
+  ? "effects": [* tstr],
+  ? "requiresAuthorization": bool,
+  ? "input": origin-object,
+}
+
+authorization-payload = {
+  "planId": origin-nonempty,
+  "stepId": origin-nonempty,
+  "decision": origin-authorization-decision,
+  "reason": origin-nonempty,
+  ? "scopes": [* tstr],
+  ? "decidedBy": origin-decided-by,
+  ? "consentId": tstr,
+}
+
+execution-payload = {
+  "stepId": origin-nonempty,
+  "toolId": origin-nonempty,
+  "status": "running" / "attempted" / "failed" / "blocked",
+  ? "outputPreview": tstr,
+  ? "error": tstr,
+  ? "adapterId": tstr,
+  ? "isolationTier": origin-isolation-tier,
+}
+
+verification-payload = {
+  "stepId": origin-nonempty,
+  "passed": bool,
+  "checks": [* tstr],
+  ? "note": tstr,
+}
+
+persistence-payload = {
+  "store": origin-nonempty,
+  "entries": [* tstr],
+  ? "error": tstr,
+}
+
+provenance-payload = {
+  "recordId": origin-nonempty,
+  "action": origin-nonempty,
+  "hash": origin-hash,
+  "previousHash": origin-hash,
+  ? "signature": tstr,
+}
+
+result-payload = {
+  "answer": tstr,
+  "verified": bool,
+  "engineId": origin-nonempty,
+  ? "warnings": [* tstr],
+}

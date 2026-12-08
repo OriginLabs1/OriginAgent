@@ -1,0 +1,16 @@
+{
+  "schema": "origin.harness.event/v1",
+  "runId": "run_vector_01",
+  "sequence": 4,
+  "at": 1765000000004,
+  "stage": "authorize",
+  "state": "completed",
+  "actor": "origin.harness",
+  "payload": {
+    "planId": "plan_vector_01",
+    "stepId": "step_vector_01",
+    "decision": "not_required",
+    "reason": "Low risk, no side effects",
+    "decidedBy": "policy"
+  }
+}

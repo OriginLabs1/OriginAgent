@@ -40,18 +40,21 @@ The same ten stages apply to every consequential action. The machine-readable en
 | 10 | Result | `HarnessResult` + final answer | User sees exactly what happened |
 
 **Attempted ≠ verified.** The UI renders these states distinctly and never claims success
-for a blocked or failed action. Observe, Understand and Intent may be deterministic and cheap;
-they still produce the same event envelope so a run can be replayed end to end.
+for a blocked or failed action. Observe, Understand and Intent still produce the same event
+envelope so a run can be replayed end to end.
 
 ## 3. Intelligence layers
 
-### 3.1 Local deterministic engine (tools only, always present)
-A rule-based engine handles capability questions, arithmetic routing, trust status and
-unknown-request declines for tools and status. It needs no model, network or native library.
-It is deliberately **not chat-capable**: `chatCapable = false`, and the harness never calls it
-for `engine.generate`. Deterministic tool-only intents (time, date, calculator, notes, local
-knowledge search, status) run with zero setup and are labelled **"Local tools · no model"**.
-Free-form conversation still requires a real model; nothing rule-based imitates one.
+### 3.1 Model-centric intelligence (primary)
+Natural-language intelligence is model-driven: models interpret, reason, plan and respond.
+Origin Agent is probabilistic and adaptive by design. It may use one model or several,
+local or remote, and may select strategy by capability, context, latency and resource budget.
+Deterministic native tooling is not a requirement of the architecture.
+
+### 3.2 Agentic capability surfaces (optional)
+Tools, APIs, applications and workflows are optional capability surfaces a model may invoke.
+They are not the identity of the agent and not a prerequisite for usefulness. Capability use is
+bounded by permissions, consent, resource limits and security boundaries.
 
 ### 3.2 Real AI engines
 `InferenceEngine` is the only contract the harness knows. Chat-capable adapters:
@@ -139,9 +142,15 @@ They are contracts, not app dependencies; the app may implement them incremental
 | Artifact | Contents | Status |
 |---|---|---|
 | [`origin-design/`](../origin-design/README.md) | Satin tokens, component specs, Model Chamber UX | Seeded |
-| [`origin-contracts/`](../origin-contracts/README.md) | 10-stage events, adapter manifest, capability call, model catalogue, provenance record, examples | Seeded |
+| [`origin-contracts/`](../origin-contracts/README.md) | 10-stage events, adapter manifest, capability call, model catalogue, provenance record, CDDL contracts, deterministic-CBOR golden vectors, examples | Seeded |
 
-## 8. Invariants (tests enforce these)
+## 8. Architecture decisions
+
+- [ADR-0001: Rust kernel and a CBOR/COSE truth layer](decisions/0001-rust-kernel-cbor.md) —
+  Rust owns the trust-critical kernel; deterministic CBOR, CDDL, COSE and CBOR-LD form the
+  machine truth and interop layers.
+
+## 9. Invariants (tests enforce these)
 
 1. No tool executes without an authorization decision.
 2. Provenance chain verifies after a clean round trip and fails after any field edit or reorder.

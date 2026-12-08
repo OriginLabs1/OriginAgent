@@ -1,0 +1,80 @@
+; Origin Adapter Manifest, schema origin.adapter/v1.
+;
+; A signed, versioned declaration of capabilities. Protocol is transport only;
+; policy, consent and provenance sit above every protocol.
+
+adapter-manifest = {
+  "schema": "origin.adapter/v1",
+  "id": tstr .regexp "^[a-z0-9]+(\\.[a-z0-9-]+)+$",
+  "name": origin-nonempty,
+  "version": origin-semver,
+  ? "description": tstr,
+  "protocol": adapter-protocol,
+  ? "protocolVersion": tstr,
+  "publisher": adapter-publisher,
+  "capabilities": [1* adapter-capability],
+  "isolation": origin-isolation-tier,
+  "network": network-policy,
+  "contentHash": tstr .regexp "^sha256:[0-9a-f]{64}$",
+  ? "signature": tstr,
+  ? "signatureAlgorithm": signature-algorithm,
+  ? "source": origin-uri,
+  "license": origin-nonempty,
+  ? "licenseUrl": origin-uri,
+  ? "minAppVersion": tstr,
+  "channel": origin-channel,
+  ? "createdAt": origin-timestamp-ms,
+  ? "homepage": origin-uri,
+  ? "issues": origin-uri,
+}
+
+adapter-manifest-envelope = #6.60004(adapter-manifest)
+
+adapter-protocol = "utcp"
+                 / "mcp"
+                 / "android-intent"
+                 / "proot-cli"
+                 / "http-openapi"
+
+adapter-publisher = {
+  "name": origin-nonempty,
+  "keyId": origin-nonempty,
+  ? "url": origin-uri,
+}
+
+signature-algorithm = "ed25519" / "ecdsa-p256-sha256" / "rsa-pss-sha256"
+
+adapter-capability = {
+  "name": tstr .regexp "^[a-z0-9]+([._-][a-z0-9]+)*$",
+  "title": origin-nonempty,
+  ? "description": tstr,
+  "inputSchema": origin-object,
+  ? "outputSchema": origin-object,
+  "risk": origin-risk,
+  "scopes": [* origin-nonempty],
+  "effects": [* capability-effect],
+  "idempotent": bool,
+  ? "requiresConsent": bool,
+  ? "timeoutMs": uint .ge 1,
+  ? "reversible": bool,
+  ? "deprecated": bool,
+}
+
+capability-effect = "reads-local"
+                  / "writes-local"
+                  / "reads-network"
+                  / "writes-network"
+                  / "spawns-process"
+                  / "uses-device"
+                  / "spends-money"
+                  / "irreversible"
+                  / "reads-secrets"
+
+network-policy = {
+  "egress": "none" / "allowlist" / "any",
+  ? "hosts": [* origin-nonempty],
+  ? "schemes": [* ("https" / "http" / "wss")],
+  ? "maxRequestBytes": uint,
+  ? "maxResponseBytes": uint,
+  ? "credentials": "none" / "user-configured" / "device-bound",
+}

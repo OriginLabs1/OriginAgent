@@ -1,0 +1,21 @@
+{
+  "schema": "origin.capability.call/v1",
+  "kind": "call",
+  "callId": "call_vector_01",
+  "runId": "run_vector_01",
+  "stepId": "step_vector_01",
+  "adapterId": "com.example.calendar",
+  "capability": "calendar.list-events",
+  "arguments": {
+    "from": "2026-12-08T00:00:00Z",
+    "to": "2026-12-09T00:00:00Z"
+  },
+  "actor": "agent",
+  "authorization": {
+    "decision": "granted",
+    "decidedBy": "policy",
+    "scopes": ["calendar.events.read"]
+  },
+  "deadlineMs": 5000,
+  "dryRun": true
+}

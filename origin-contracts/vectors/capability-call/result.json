@@ -1,0 +1,17 @@
+{
+  "schema": "origin.capability.call/v1",
+  "kind": "result",
+  "callId": "call_vector_01",
+  "status": "ok",
+  "output": {
+    "events": []
+  },
+  "startedAt": 1765000000100,
+  "finishedAt": 1765000000140,
+  "verification": {
+    "passed": true,
+    "checks": ["Output matches schema", "No writes observed"],
+    "recordId": "prov_vector_01"
+  },
+  "provenanceRecordId": "prov_vector_01"
+}

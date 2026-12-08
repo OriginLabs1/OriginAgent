@@ -6,7 +6,16 @@ constitution's foundational version `0.0.1` until the first usable native releas
 
 ## [Unreleased]
 
+### Changed
+- **Architecture direction clarified.** Origin Agent is model-centric, probabilistic and adaptive. Models interpret, reason, plan and respond; tool/API/workflow execution is optional and capability-oriented. Native deterministic tooling is not an architectural requirement.
+
 ### Added
+- **ADR-0001: Rust kernel and a CBOR/COSE truth layer.** The shared trust-critical kernel
+  moves to Rust behind UniFFI; deterministic CBOR, CDDL, COSE and BLAKE3/Bao form the machine
+  truth layer; CBOR-LD is an interop projection only.
+- **CDDL contracts and deterministic-CBOR golden vectors.** `origin-contracts/cddl/` defines
+  every wire document; `origin-contracts/vectors/` pins canonical bytes, SHA-256 and the
+  provenance v2 chain, with a dependency-free validator.
 - **Versioned product blueprints.** `docs/blueprints/` holds Origin Agent Blueprint v1.0.0 and
   OriginStudio Blueprint v1.0.0 — evidence-gated syntheses of the approved kernel, trust,
   Model Chamber, Satin 1.2 and Studio-on-shared-contracts decisions.

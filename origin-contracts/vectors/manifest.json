@@ -1,0 +1,107 @@
+{
+  "schema": "origin.contract-vectors/v1",
+  "encoding": "RFC8949-deterministic",
+  "hash": "sha256",
+  "vectors": [
+    {
+      "id": "adapter.calendar",
+      "contract": "adapter-manifest",
+      "schema": "origin.adapter/v1",
+      "source": "vectors/adapter-manifest/calendar.json",
+      "cbor": "vectors/adapter-manifest/calendar.cbor.hex",
+      "sha256": "ace8f75ac76b4585c0155418d4660e0d44ffe74aa7c44c46d9183ddfd9fb762c",
+      "bytes": 1736
+    },
+    {
+      "id": "capability.call",
+      "contract": "capability-call",
+      "schema": "origin.capability.call/v1",
+      "source": "vectors/capability-call/call.json",
+      "cbor": "vectors/capability-call/call.cbor.hex",
+      "sha256": "0da97a0e2de2fbe5b1e416e4c666cd3d54195c0500521700e67376d9e5a8708f",
+      "bytes": 345
+    },
+    {
+      "id": "capability.result",
+      "contract": "capability-call",
+      "schema": "origin.capability.call/v1",
+      "source": "vectors/capability-call/result.json",
+      "cbor": "vectors/capability-call/result.cbor.hex",
+      "sha256": "c17e1c74d9f005939ac4a22eee2fd428d93fb93b1df3d6f6e444a6e4684201fa",
+      "bytes": 263
+    },
+    {
+      "id": "catalog.local",
+      "contract": "model-catalog",
+      "schema": "origin.model-catalog/v1",
+      "source": "vectors/model-catalog/catalog.json",
+      "cbor": "vectors/model-catalog/catalog.cbor.hex",
+      "sha256": "d216695ddce4e30c5643233eabcaa27821541ef357fe222766295e510fd8877c",
+      "bytes": 2033
+    },
+    {
+      "id": "harness.authorize",
+      "contract": "harness-stage-event",
+      "schema": "origin.harness.event/v1",
+      "source": "vectors/harness-stage-event/authorize.json",
+      "cbor": "vectors/harness-stage-event/authorize.cbor.hex",
+      "sha256": "64a8b58bbd93481dd89c9b051f02c834b4f5841d26036816fd5b35550cc401ac",
+      "bytes": 253
+    },
+    {
+      "id": "harness.observe",
+      "contract": "harness-stage-event",
+      "schema": "origin.harness.event/v1",
+      "source": "vectors/harness-stage-event/observe.json",
+      "cbor": "vectors/harness-stage-event/observe.cbor.hex",
+      "sha256": "431f3a32cc3dc37274901dcaa21804814e7a09f6055bf1a700932f9d0b6e4945",
+      "bytes": 202
+    },
+    {
+      "id": "harness.plan",
+      "contract": "harness-stage-event",
+      "schema": "origin.harness.event/v1",
+      "source": "vectors/harness-stage-event/plan.json",
+      "cbor": "vectors/harness-stage-event/plan.cbor.hex",
+      "sha256": "51247f4b4f360a6f45e885df8356da0a82403618430fa21b1f1a91372b79c35c",
+      "bytes": 347
+    },
+    {
+      "id": "harness.result",
+      "contract": "harness-stage-event",
+      "schema": "origin.harness.event/v1",
+      "source": "vectors/harness-stage-event/result.json",
+      "cbor": "vectors/harness-stage-event/result.cbor.hex",
+      "sha256": "135cca3c4378594adddc68bf04288ff56d3383addacc15343d1233ac618c81bf",
+      "bytes": 205
+    },
+    {
+      "id": "provenance.chained",
+      "contract": "provenance-record",
+      "schema": "origin.provenance/v2",
+      "source": "vectors/provenance-record/chained.json",
+      "cbor": "vectors/provenance-record/chained.cbor.hex",
+      "sha256": "3f19f9caca428260b6af19b50c16ee90baf925db97ad696a1ce0b5f650d00026",
+      "bytes": 380
+    },
+    {
+      "id": "provenance.genesis",
+      "contract": "provenance-record",
+      "schema": "origin.provenance/v2",
+      "source": "vectors/provenance-record/genesis.json",
+      "cbor": "vectors/provenance-record/genesis.cbor.hex",
+      "sha256": "9eef82e8396b85b43951d197b3bb05ccaeefa5d57af12adf918b00efd054e21d",
+      "bytes": 593
+    },
+    {
+      "id": "tagged.harness.observe",
+      "contract": "harness-stage-event",
+      "schema": "origin.harness.event/v1",
+      "source": "vectors/tagged/harness-observe.json",
+      "cbor": "vectors/tagged/harness-observe.cbor.hex",
+      "sha256": "92912d558acdd8f93a16e92d8eedebed3c3199a4a18e54602d4e66ee425ab42a",
+      "bytes": 205,
+      "tag": 60001
+    }
+  ]
+}
