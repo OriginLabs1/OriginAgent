@@ -13,6 +13,11 @@ constitution's foundational version `0.0.1` until the first usable native releas
 ### Added
 - **Architecture direction clarified.** Origin Agent is model-centric, probabilistic and adaptive. Native deterministic tooling is not an architectural requirement.
 
+## [0.0.6] — 2026-12-08
+
+### Fixed
+- Prevent startup crash on devices where the bundled local GGUF runtime native library is unavailable by isolating runtime classloading and hardening startup/status refresh paths.
+
 ## [Unreleased]
 
 ### Added

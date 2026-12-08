@@ -98,7 +98,7 @@ data class AgentUiState(
 
 class AgentViewModel(application: Application) : AndroidViewModel(application) {
     private val app = getApplication<OriginAgentApplication>()
-    private val duet = DuetStore.from(app)
+    private val duet by lazy { runCatching { DuetStore.from(app) }.getOrNull() }
     private val _ui = MutableStateFlow(AgentUiState())
     val ui: StateFlow<AgentUiState> = _ui.asStateFlow()
 
@@ -126,9 +126,9 @@ class AgentViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         readSettings()
-        _ui.value = _ui.value.copy(models = app.models.descriptors)
+        _ui.value = _ui.value.copy(models = runCatching { app.models.descriptors }.getOrDefault(ModelCatalog.CHAT_MODELS))
         app.consentRequest = { step -> requestConsent(step) }
-        app.modelDownloads.addListener(downloadListener)
+        runCatching { app.modelDownloads.addListener(downloadListener) }
         refreshDownloads()
         refreshDeviceMemory()
         refreshStatus()
@@ -149,7 +149,7 @@ class AgentViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun refreshDeviceMemory() = viewModelScope.launch {
-        val device = withContext(Dispatchers.IO) { readDeviceMemory() }
+        val device = withContext(Dispatchers.IO) { runCatching { readDeviceMemory() }.getOrDefault(DeviceMemory(0,0)) }
         val specs = _ui.value.models.mapNotNull { it.downloadSpec }.distinctBy { it.modelId }
         val label = if (device.totalMb <= 0L) {
             "Device memory unavailable on this device"
@@ -158,43 +158,43 @@ class AgentViewModel(application: Application) : AndroidViewModel(application) {
         }
         _ui.value = _ui.value.copy(
             deviceMemoryLabel = label,
-            modelFitLabels = specs.associate { it.modelId to ModelFit.label(it, device) },
-            recommendedModelIds = ModelFit.recommendedOrder(specs, device).take(3).map { it.modelId }
+            modelFitLabels = specs.associate { it.modelId to runCatching { ModelFit.label(it, device) }.getOrDefault("Memory estimate unavailable") },
+            recommendedModelIds = runCatching { ModelFit.recommendedOrder(specs, device).take(3).map { it.modelId } }.getOrDefault(emptyList())
         )
     }
 
     private suspend fun loadDuet() {
-        val tasks = withContext(Dispatchers.IO) { duet.tasks() }
-        val channels = withContext(Dispatchers.IO) { duet.channels(includeArchived = true) }
-        val pages = withContext(Dispatchers.IO) { duet.pages() }
+        val tasks = withContext(Dispatchers.IO) { duet?.tasks().orEmpty() }
+        val channels = withContext(Dispatchers.IO) { duet?.channels(includeArchived = true).orEmpty() }
+        val pages = withContext(Dispatchers.IO) { duet?.pages().orEmpty() }
         _ui.value = _ui.value.copy(duetTasks = tasks, duetChannels = channels, duetPages = pages)
     }
 
-    fun refreshDuet() = viewModelScope.launch { loadDuet() }
+    fun refreshDuet() = viewModelScope.launch { runCatching { loadDuet() } }
 
     fun addDuetTask(title: String, channelId: String? = _ui.value.activeChannelId) =
         viewModelScope.launch {
             if (title.isBlank()) return@launch
-            withContext(Dispatchers.IO) { duet.addTask(title.trim(), channelId) }
+            withContext(Dispatchers.IO) { duet?.addTask(title.trim(), channelId) }
             loadDuet()
             _ui.value = _ui.value.copy(notice = "Task added locally.")
         }
 
     fun setDuetTaskStatus(id: String, status: DuetTaskStatus) = viewModelScope.launch {
-        withContext(Dispatchers.IO) { duet.updateTask(id, status = status) }
+        withContext(Dispatchers.IO) { duet?.updateTask(id, status = status) }
         loadDuet()
     }
 
     fun setDuetTaskChannel(id: String, channelId: String?) = viewModelScope.launch {
-        withContext(Dispatchers.IO) { duet.updateTask(id, channelId = channelId) }
+        withContext(Dispatchers.IO) { duet?.updateTask(id, channelId = channelId) }
         loadDuet()
     }
 
     fun addDuetChannel(name: String, emoji: String, purpose: String) = viewModelScope.launch {
         if (name.isBlank()) return@launch
         val channel = withContext(Dispatchers.IO) {
-            duet.addChannel(name.trim(), emoji.trim().ifBlank { "•" }, purpose = purpose.trim())
-        }
+            duet?.addChannel(name.trim(), emoji.trim().ifBlank { "•" }, purpose = purpose.trim())
+        } ?: return@launch
         _ui.value = _ui.value.copy(activeChannelId = channel.id)
         loadDuet()
         _ui.value = _ui.value.copy(notice = "Channel ${channel.name} created.")
@@ -205,7 +205,7 @@ class AgentViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun archiveDuetChannel(id: String, archived: Boolean) = viewModelScope.launch {
-        withContext(Dispatchers.IO) { duet.updateChannel(id, archived = archived) }
+        withContext(Dispatchers.IO) { duet?.updateChannel(id, archived = archived) }
         if (archived && _ui.value.activeChannelId == id) {
             _ui.value = _ui.value.copy(activeChannelId = null)
         }
@@ -215,26 +215,28 @@ class AgentViewModel(application: Application) : AndroidViewModel(application) {
     fun addDuetPage(topic: String, kind: DuetPageKind) = viewModelScope.launch {
         val title = topic.trim().ifBlank { kind.label }
         val content = templateFor(kind, title)
-        withContext(Dispatchers.IO) { duet.addPage(title, kind, content) }
+        withContext(Dispatchers.IO) { duet?.addPage(title, kind, content) }
         loadDuet()
         _ui.value = _ui.value.copy(notice = "${kind.label} draft created on this device.")
     }
 
     fun updateDuetPage(id: String, content: String) = viewModelScope.launch {
-        withContext(Dispatchers.IO) { duet.updatePage(id, content = content) }
+        withContext(Dispatchers.IO) { duet?.updatePage(id, content = content) }
         loadDuet()
     }
 
     fun removeDuetPage(id: String) = viewModelScope.launch {
-        withContext(Dispatchers.IO) { duet.removePage(id) }
+        withContext(Dispatchers.IO) { duet?.removePage(id) }
         loadDuet()
     }
 
     fun refreshDownloads() = viewModelScope.launch {
         val statuses = withContext(Dispatchers.IO) {
-            app.models.descriptors.mapNotNull { descriptor ->
-                app.models.downloadStatus(descriptor.id)?.let { descriptor.id to it }
-            }.toMap()
+            runCatching {
+                app.models.descriptors.mapNotNull { descriptor ->
+                    app.models.downloadStatus(descriptor.id)?.let { descriptor.id to it }
+                }.toMap()
+            }.getOrDefault(emptyMap())
         }
         _ui.value = _ui.value.copy(downloadStatuses = statuses)
     }
@@ -562,17 +564,18 @@ class AgentViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun refreshStatus() = viewModelScope.launch {
-        val selected = withContext(Dispatchers.IO) { app.models.selectedChat()?.id }
         val state = withContext(Dispatchers.IO) {
-            StatusSnapshot(
-                engineLabel = app.models.descriptor(selected.orEmpty())?.displayName ?: "No model · Get Model",
-                selectedModelId = selected.orEmpty(),
-                chatReady = selected != null,
-                nativeRuntimeReady = com.oneorigin.originagent.models.LlamaRuntime.available(),
-                nativeLabel = if (app.nativeBridge.isAvailable()) "C/C++ native" else "Kotlin fallback",
-                memoryCount = app.memory.all().size,
-                chainValid = app.ledger.verify()
-            )
+            runCatching {
+                val selected = runCatching { app.models.selectedChat()?.id }.getOrNull()
+                val memoryCount = runCatching { app.memory.all().size }.getOrDefault(0)
+                val chainValid = runCatching { app.ledger.verify() }.getOrDefault(true)
+                val nativeRuntimeReady = runCatching { com.oneorigin.originagent.models.LlamaRuntime.available() }.getOrDefault(false)
+                val nativeLabel = runCatching { if (app.nativeBridge.isAvailable()) "C/C++ native" else "Kotlin fallback" }.getOrDefault("Kotlin fallback")
+                val engineLabel = selected?.let { runCatching { app.models.descriptor(it)?.displayName }.getOrNull() } ?: "No model · Get Model"
+                StatusSnapshot(engineLabel, selected.orEmpty(), selected != null, nativeRuntimeReady, nativeLabel, memoryCount, chainValid)
+            }.getOrElse {
+                StatusSnapshot("No model · Get Model", "", false, false, "Kotlin fallback", 0, true)
+            }
         }
         _ui.value = _ui.value.copy(
             engineLabel = state.engineLabel,

@@ -55,5 +55,8 @@ class OriginAgentApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         // Touch nothing on the network; no permission is requested.
+        runCatching { settings }
+        runCatching { memory }
+        runCatching { ledger }
     }
 }

@@ -78,7 +78,7 @@ class ModelRegistry(
 
     fun descriptor(id: String): ModelDescriptor? = descriptors.firstOrNull { it.id == id }
 
-    fun isAvailable(id: String): Boolean = byId(id)?.isAvailable() == true
+    fun isAvailable(id: String): Boolean = runCatching { byId(id)?.isAvailable() == true }.getOrDefault(false)
 
     /**
      * The real model that will answer chat, or null when the user must Get Model first.

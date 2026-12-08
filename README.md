@@ -46,7 +46,7 @@ offline, keeps your data on your device, and treats trust as an execution proper
 > Install an APK from a source you trust. Verify the SHA-256 in the release notes before installing.
 > Origin Agent requests no unnecessary permissions and contains no ads, analytics or proprietary SDKs.
 
-## What's inside (v0.0.5)
+## What's inside (v0.0.6)
 
 - **Real, model-centric AI** — natural-language intelligence comes from real models. Download a verified GGUF, import a compatible GGUF, or configure a web adapter. No deterministic/rule-based engine imitates chat.
 - **Model Chamber** — verified starter models, fit labels based on device memory, trusted GGUF browsing, local `.gguf` import, and provider/status details. Keep several models on the device and switch without losing the conversation. See [`docs/MODEL_CHAMBER.md`](docs/MODEL_CHAMBER.md).
